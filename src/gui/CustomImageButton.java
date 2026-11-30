@@ -1,58 +1,60 @@
-package gui;
+  package gui;
 
-import javafx.scene.control.Button;
-import javafx.scene.image.ImageView;
+  import javafx.scene.control.Button;
+  import javafx.scene.effect.Effect;
+  import javafx.scene.image.ImageView;
+  import javafx.scene.layout.Background;
+  import javafx.scene.effect.ColorAdjust;
+  import javafx.scene.effect.Blend;
+  import javafx.scene.effect.BlendMode;
+  import javafx.scene.effect.ColorInput;
+  import javafx.scene.paint.Color;
 
-public class CustomImageButton extends Button
-{
-  public CustomImageButton(String imagePath, double width, double height)
+  public class CustomImageButton extends Button
   {
-    ImageView imageView = new ImageView(imagePath);
+    public CustomImageButton(String imagePath, double width, double height, Runnable action)
+    {
+      ImageView imageView = new ImageView(imagePath);
+      imageView.setClip(null);
+      imageView.setFitWidth(width);
+      imageView.setFitHeight(height);
+      imageView.setPreserveRatio(true);
 
-    imageView.setFitWidth(width);
-    imageView.setFitHeight(height);
+      Blend blend = new Blend();
+      blend.setMode(BlendMode.SRC_ATOP);
 
-    // Set image as button graphic
-    this.setGraphic(imageView);
+      blend.setTopInput(new ColorInput(0, 0, width, height, Color.PURPLE));
 
-    // Remove default button appearance
-    // Remove default button appearance
-    this.setStyle(
-        "-fx-background-color: transparent;" +
-            "-fx-background-radius: 0;" +
-            "-fx-border-color: transparent;" +
-            "-fx-border-width: 0;" +
-            "-fx-background-insets: 0;" +
-            "-fx-padding: 0;" +
-            "-fx-effect: none;" +
-            "-fx-focus-color: transparent;" +
-            "-fx-faint-focus-color: transparent;"
-    );
+      imageView.setEffect(blend);
 
-    this.setFocusTraversable(false);
 
-    // Hover effects
-    this.setOnMouseEntered(e -> {
-      this.setScaleX(1.2);
-      this.setScaleY(1.2);
-      this.setOpacity(0.7);
-    });
+      // Set image as button a picture button
+      this.setGraphic(imageView);
 
-    this.setOnMouseExited(e -> {
-      this.setOpacity(1.0);
-      this.setScaleX(1.0);
-      this.setScaleY(1.0);
-    });
+      // Remove default button appearance
+      this.setBackground(Background.EMPTY);
+      this.setFocusTraversable(false);
 
-    // Click effects
-    this.setOnMousePressed(e -> {
-      this.setScaleX(0.95);
-      this.setScaleY(0.95);
-    });
+      // Hover effects
+      this.setOnMouseEntered(e -> {
+        this.setScaleX(1.2);
+        this.setScaleY(1.2);
+      });
 
-    this.setOnMouseReleased(e -> {
-      this.setScaleX(1.0);
-      this.setScaleY(1.0);
-    });
+      this.setOnMouseExited(e -> {
+        this.setScaleX(1.0);
+        this.setScaleY(1.0);
+      });
+
+      // Click effects
+      this.setOnMousePressed(e -> {
+        this.setScaleX(0.95);
+        this.setScaleY(0.95);
+      });
+
+      this.setOnMouseReleased(e -> {
+        this.setScaleX(1.0);
+        this.setScaleY(1.0);
+      });
+    }
   }
-}

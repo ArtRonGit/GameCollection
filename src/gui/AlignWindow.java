@@ -2,8 +2,10 @@ package gui;
 
 import javafx.application.Application;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.layout.*;
@@ -19,14 +21,16 @@ public class AlignWindow extends Application
   public void start(Stage window)
   {
     // Left side selecting the mode menu
-    VBox mode_menu = new VBox();
-    mode_menu.setMaxWidth(100);
-    CustomImageButton image = new CustomImageButton("file:src/images/play.png",100,100);
-
-    Button playButton = new Button();
-    playButton.setGraphic(image);
-
-    mode_menu.getChildren().add(playButton);
+    Pane mode_menu = new Pane();
+    CustomImageScalingButton MenuOpenButton =
+        new CustomImageScalingButton(
+            "file:src/images/buttonOnTheSide.png",
+            100, 100,
+            0,0,
+            250,1000,
+            () -> System.out.println("hi"));
+    mode_menu.getChildren().add(MenuOpenButton);
+    mode_menu.setTranslateX(10);
 
 //middleguy
     Label xLabel = new Label("X: ");
@@ -44,7 +48,7 @@ public class AlignWindow extends Application
 
     VBox middleguy = new VBox(10);
     middleguy.setAlignment(Pos.CENTER);
-    middleguy.setPadding(new Insets(10, 20, 10, 20));
+    middleguy.setPadding(new Insets(10, 20, 10, 250));
     middleguy.getChildren().addAll(xRow, yRow);
 
     //right guy
@@ -62,8 +66,8 @@ public class AlignWindow extends Application
     //everything box
     StackPane mainPane = new StackPane();
     mainPane.setMinSize(1280, 720);
-    mainPane.setMaxSize(1920, 1080);
-    mainPane.setPadding(new Insets(30, 50, 30, 50));
+    mainPane.setMaxSize(1600, 900);
+    mainPane.setPadding(new Insets(0, 0, 0, 0));
     mainPane.getChildren().addAll(middleguy,mode_menu);
     mainPane.setAlignment(mode_menu,Pos.CENTER_LEFT);
 
