@@ -1,7 +1,8 @@
 package gamecollection;
 import java.time.LocalDate; // help to use class to work with dates.
+import java.io.Serializable; 
 
-public class Game
+public class Game implements Serializable
 {
   private String title;
   private LocalDate releaseDate;

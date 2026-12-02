@@ -1,5 +1,8 @@
 package gamecollection;
 
+import gamecollection.utils.FileHandler;
+
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
@@ -125,6 +128,41 @@ public class Main
       System.out.println(topGames.get(i).getGame().getTitle() + " | Rating " + topGames.get(i).getRating());
     }
 
+
+
+    // SAVING 
+
+    ArrayList<Collector> collectors = new ArrayList<>();
+
+    collectors.add(collector1);
+    collectors.add(collector2);
+
+    try
+    {
+        // SAVE
+        FileHandler.writeToBinaryFile("collectors.dat", collectors);
+        System.out.println("Collectors saved successfully!");
+
+        // LOAD
+        ArrayList<Collector> loadedCollectors =
+            (ArrayList<Collector>) FileHandler.readFromBinaryFile("collectors.dat");
+
+        System.out.println("Collectors loaded successfully!");
+
+        for(int i = 0; i < loadedCollectors.size(); i++)
+        {
+            Collector collector = loadedCollectors.get(i);
+
+            System.out.println(
+                collector.getUsername() + " | Games: " +
+                collector.getLibrary().getNumberOfCards()
+            );
+        }
+    }
+    catch(IOException | ClassNotFoundException e)
+    {
+        System.out.println("File error: " + e.getMessage());
+    }
 
   }
 }

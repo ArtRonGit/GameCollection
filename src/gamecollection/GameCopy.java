@@ -1,5 +1,6 @@
 package gamecollection;
-public class GameCopy
+import java.io.Serializable;
+public class GameCopy implements Serializable
 {
     private String console;
     private String copyType;

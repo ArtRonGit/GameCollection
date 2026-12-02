@@ -1,6 +1,7 @@
 package gamecollection;
+import java.io.Serializable;
 
-public class Collector
+public class Collector implements Serializable
 {
   private int id;
   private String username;

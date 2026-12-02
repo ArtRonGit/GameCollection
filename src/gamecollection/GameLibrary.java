@@ -1,9 +1,10 @@
 package gamecollection;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.time.LocalDate;
 
-public class GameLibrary
+public class GameLibrary implements Serializable
 {
   private ArrayList<GameCard> cards;
 
