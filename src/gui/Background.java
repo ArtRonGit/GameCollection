@@ -9,8 +9,6 @@ import javafx.util.Duration;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
-import javafx.scene.effect.BlendMode;
-import javafx.scene.effect.Blend;
 import javafx.scene.effect.ColorInput;
 import javafx.scene.paint.Color;
 
