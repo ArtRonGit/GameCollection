@@ -3,36 +3,23 @@ package gui;
 import javafx.application.Application;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.layout.*;
 import javafx.scene.control.TextField;
 import javafx.scene.control.*;
 import javafx.geometry.Insets;
-import java.io.File;
 
-public class AlignWindow extends Application
+public class UiCode extends Application
 {
   private Scene scene;
 
   public void start(Stage window)
   {
-    // Left side selecting the mode menu
-    Pane mode_menu = new Pane();
-    CustomImageScalingButton MenuOpenButton =
-        new CustomImageScalingButton(
-            "file:src/images/buttonOnTheSide.png",
-            100, 100,
-            0,0,
-            250,1000,
-            () -> System.out.println("hi"));
-    mode_menu.getChildren().add(MenuOpenButton);
-    mode_menu.setTranslateX(10);
+    //Side menu
+    SideMenu side_menu = new SideMenu();
 
-//middleguy
+    //middleguy
     Label xLabel = new Label("X: ");
     TextField xField = new TextField();
     xField.setPrefWidth(40);
@@ -63,15 +50,22 @@ public class AlignWindow extends Application
 
     middleguy.getChildren().addAll(btn1,btn2,btn3);
 
-    //everything box
+
+    Background background = new Background();
+
+    // Everything box
     StackPane mainPane = new StackPane();
     mainPane.setMinSize(1280, 720);
     mainPane.setMaxSize(1600, 900);
     mainPane.setPadding(new Insets(0, 0, 0, 0));
-    mainPane.getChildren().addAll(middleguy,mode_menu);
-    mainPane.setAlignment(mode_menu,Pos.CENTER_LEFT);
+    mainPane.getChildren().addAll(
+            background,
+            middleguy,
+            side_menu
+    );
 
     scene = new Scene(mainPane);
+
     window.setScene(scene);
     window.setResizable(true);
     window.show();

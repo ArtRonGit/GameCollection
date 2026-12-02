@@ -1,10 +1,10 @@
 package gui;
 
 import javafx.application.Application;
-public class AlignWindowTest
+public class UiOpener
 {
   public static void main(String[] args)
   {
-    Application.launch(AlignWindow.class);
+    Application.launch(UiCode.class);
   }
 }
