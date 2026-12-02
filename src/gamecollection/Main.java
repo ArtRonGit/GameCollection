@@ -37,12 +37,17 @@ public class Main
     collector1.getLibrary().addGameCard(card1);
     collector1.getLibrary().addGameCard(card2);
     collector1.getLibrary().addGameCard(card3);
+
+    // Lukash library
+    GameCard card2ForLukash = new GameCard(game2);
+    card2ForLukash.setRating(7.5);
+
     
-    collector2.getLibrary().addGameCard(card2);
+    collector2.getLibrary().addGameCard(card2ForLukash);
     card1.setRating(9.99);
 
     System.out.println(collector1.getUsername() + " :" + collector1.getLibrary().getNumberOfCards() + "|  Card Rating: " + card1.getRating());
-    System.out.println(collector2.getUsername() + " :" + collector2.getLibrary().getNumberOfCards() + "|  Card Rating: " +  card2.getRating());
+    System.out.println(collector2.getUsername() + " :" + collector2.getLibrary().getNumberOfCards() + "|  Card Rating: " + card2ForLukash.getRating());
 
     GameCard minecraft = new GameCard(game1);
 
@@ -98,7 +103,27 @@ public class Main
     {
       System.out.println(PCGames.get(i).getGame().getTitle());
     }
+    
+    System.out.println(collector1.getLibrary().getNumberOfCards());
+    System.out.println(collector2.getLibrary().getNumberOfCards());
 
+
+    System.out.println("+++++++++++++++ SEARCH BY GENRE ++++++++++++++");
+    
+    ArrayList<GameCard> rpgGames = collector1.getLibrary().findGamesByGenre("RPG");
+    for(int i = 0; i < rpgGames.size(); i++)
+    {
+      System.out.println(rpgGames.get(i).getGame().getTitle());
+    }
+
+    System.out.println("+++++++++++++++++ TOP 10 GAMES ++++++++++++");
+
+    ArrayList<GameCard> topGames = collector1.getLibrary().getTop10Games();
+
+    for(int i = 0; i < topGames.size(); i++)
+    {
+      System.out.println(topGames.get(i).getGame().getTitle() + " | Rating " + topGames.get(i).getRating());
+    }
 
 
   }

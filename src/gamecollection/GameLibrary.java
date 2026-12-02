@@ -143,5 +143,54 @@ public class GameLibrary
     return filteredCards;
   }
 
+  // FILTERING BY GENRE !!! 
 
+  public ArrayList<GameCard> findGamesByGenre(String genre)
+  {
+    ArrayList<GameCard> genreGames = new ArrayList<>();
+    
+    for(int i = 0; i < cards.size(); i++)
+    {
+      if(cards.get(i).getGame().getGenre().equalsIgnoreCase(genre))
+      {
+        genreGames.add(cards.get(i));
+      }
+    }
+    return genreGames;
+  }
+
+  public ArrayList<GameCard> getTop10Games()
+  {
+    ArrayList<GameCard> ratedGames = new ArrayList<>();
+    
+    for(int i = 0; i < cards.size(); i++)
+    {
+      if(cards.get(i).getRating() != null)
+      {
+        ratedGames.add(cards.get(i));
+      }
+    }
+    for(int t = 0; t < ratedGames.size() - 1; t++)
+    {
+      for(int i = 0; i < ratedGames.size() - 1 - t; i++)
+      {
+        double rating1 = ratedGames.get(i).getRating();
+        double rating2 = ratedGames.get(i + 1).getRating();
+
+        if(rating1 < rating2)
+        {
+        GameCard savedCard = ratedGames.get(i);
+        ratedGames.set(i, ratedGames.get(i + 1));
+        ratedGames.set(i + 1, savedCard);
+        }
+      }
+    }
+    //Deleting all after 10. 11,12 etd.
+    while(ratedGames.size() > 10)
+    {
+      ratedGames.remove(ratedGames.size() - 1);
+    }
+    
+    return ratedGames;
+  }
 }
