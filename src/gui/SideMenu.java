@@ -4,32 +4,52 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.geometry.Pos;
 
-import java.awt.*;
-
 public class SideMenu extends HBox
 {
     private boolean menuopened = false;
-    public SideMenu()
+
+    public int menuState = 0;
+
+    private UiCode uiCode;
+
+    public SideMenu(UiCode uiCode)
     {
+        this.uiCode = uiCode;
         // VBox containing buttons
-        VBox side_menu_buttons = new VBox(50);
+        VBox side_menu_buttons = new VBox(70);
         side_menu_buttons.setAlignment(Pos.CENTER_LEFT);
 
         CustomImageScalingButton button1 = new CustomImageScalingButton(
                 "", 128, 128, 128, 0, 128, 128,
-                () -> System.out.println("Button 1 pressed"));
+                () -> {
+                    menuState = 0;
+                    uiCode.updateMenu(menuState);
+                    System.out.println("Menu state: " + menuState);
+                });
 
         CustomImageScalingButton button2 = new CustomImageScalingButton(
                 "", 128, 128, 128, 0, 128, 128,
-                () -> System.out.println("Button 2 pressed"));
+                () -> {
+                    menuState = 1;
+                    uiCode.updateMenu(menuState);
+                    System.out.println("Menu state: " + menuState);
+                });
 
         CustomImageScalingButton button3 = new CustomImageScalingButton(
                 "", 128, 128, 128, 0, 128, 128,
-                () -> System.out.println("Button 3 pressed"));
+                () -> {
+                    menuState = 2;
+                    uiCode.updateMenu(menuState);
+                    System.out.println("Menu state: " + menuState);
+                });
 
         CustomImageScalingButton button4 = new CustomImageScalingButton(
                 "", 128, 128, 128, 0, 128, 128,
-                () -> System.out.println("Button 4 pressed"));
+                () -> {
+                    menuState = 3;
+                    uiCode.updateMenu(menuState);
+                    System.out.println("Menu state: " + menuState);
+                });
 
         side_menu_buttons.getChildren().addAll(
                 button1, button2, button3, button4
@@ -51,18 +71,12 @@ public class SideMenu extends HBox
                                     if (menuopened)
                                     {
                                         menuopened = false;
+                                        this.setTranslateX(-250);
                                     }
                                     else
                                     {
                                         menuopened = true;
-                                    }
-                                    if (menuopened)
-                                    {
                                         this.setTranslateX(100);
-                                    }
-                                    else
-                                    {
-                                        this.setTranslateX(-250);
                                     }
                                 }
                 );

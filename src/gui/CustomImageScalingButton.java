@@ -7,7 +7,7 @@ import javafx.scene.layout.StackPane;
 
 public class CustomImageScalingButton extends StackPane
 {
-  private boolean showButtonOutline = true;
+  private boolean showButtonOutline = false;
 
   public CustomImageScalingButton(String imagePath,
       double buttonwidth, double buttonheight,
@@ -27,7 +27,6 @@ public class CustomImageScalingButton extends StackPane
       imageView = new ImageView(imagePath);
     }
 
-
     // Image dimensions
     imageView.setFitWidth(imagewidth);
     imageView.setFitHeight(imageheight);
@@ -41,10 +40,6 @@ public class CustomImageScalingButton extends StackPane
     button.setPrefSize(buttonwidth, buttonheight);
     button.setMinSize(buttonwidth, buttonheight);
     button.setMaxSize(buttonwidth, buttonheight);
-
-
-
-
 
     // Setting the position manually
     button.setLayoutX(buttonX);
@@ -61,7 +56,6 @@ public class CustomImageScalingButton extends StackPane
       button.setBackground(Background.EMPTY);
       button.setStyle("-fx-border-color: transparent;");
     }
-
 
     // Hover effects
     button.setOnMouseEntered(e ->
