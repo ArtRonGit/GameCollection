@@ -7,7 +7,7 @@ import javafx.scene.layout.StackPane;
 
 public class CustomImageScalingButton extends StackPane
 {
-  private boolean showButtonOutline = false;
+  private boolean showButtonOutline = true;
 
   public CustomImageScalingButton(String imagePath,
       double buttonwidth, double buttonheight,
@@ -44,6 +44,7 @@ public class CustomImageScalingButton extends StackPane
     // Setting the position manually
     button.setLayoutX(buttonX);
     button.setLayoutY(buttonY);
+    button.setMouseTransparent(false);
 
     // This is if statement to show the button outline so we can position them correctly
     if (showButtonOutline)
