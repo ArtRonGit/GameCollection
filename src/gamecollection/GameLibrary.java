@@ -71,7 +71,7 @@ public class GameLibrary implements Serializable
   //SORTING BY TITLE 
   public void sortByTitle()
   {
-    for (int t = 0; t < cards.size() - 1; t++) 
+    for (int t = 0; t < cards.size() - 1; t++)
     {
       for (int i = 0; i < cards.size() - 1 - t; i++) // -t cause the last t elements are already sorted
       {
