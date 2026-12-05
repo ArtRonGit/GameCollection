@@ -7,7 +7,7 @@ import javafx.scene.layout.StackPane;
 
 public class CustomImageScalingButton extends StackPane
 {
-  private boolean showButtonOutline = true;
+  private boolean showButtonOutline = false;
 
   public CustomImageScalingButton(String imagePath,
       double buttonwidth, double buttonheight,
@@ -32,7 +32,7 @@ public class CustomImageScalingButton extends StackPane
     imageView.setFitHeight(imageheight);
     imageView.setPreserveRatio(true);
 
-    // Decorative image ignores mouse events
+    // image ignores mouse events
     imageView.setMouseTransparent(true);
 
     // Button dimensions
@@ -41,7 +41,7 @@ public class CustomImageScalingButton extends StackPane
     button.setMinSize(buttonwidth, buttonheight);
     button.setMaxSize(buttonwidth, buttonheight);
 
-    // Setting the position manually
+    // Setting the position manually if needed
     button.setLayoutX(buttonX);
     button.setLayoutY(buttonY);
     button.setMouseTransparent(false);
