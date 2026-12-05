@@ -1,6 +1,7 @@
 package gui;
 
 import javafx.application.Application;
+import javafx.geometry.Pos;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.layout.*;
@@ -29,6 +30,7 @@ public class UiCode extends Application
             middlebox,
             side_menu
     );
+    StackPane.setAlignment(side_menu, Pos.CENTER_LEFT);
 
     scene = new Scene(mainPane);
 
@@ -48,6 +50,8 @@ public class UiCode extends Application
         switch (menuState)
         {
             case 0:
+                // library menu sets its own window width
+                HBox.setHgrow(libraryMenu, Priority.ALWAYS);
                 middlebox.getChildren().add(libraryMenu);
                 break;
 
