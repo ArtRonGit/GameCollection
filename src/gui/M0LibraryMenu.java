@@ -1,10 +1,15 @@
 package gui;
 
+import gamecollection.Game;
+import gamecollection.GameCopy;
 import javafx.geometry.Insets;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
 
 
 public class M0LibraryMenu extends HBox
@@ -19,9 +24,17 @@ public class M0LibraryMenu extends HBox
         for (int i = 0; i < 17; i++)
         {
             final int cardNumber = i + 1;
-            CustomImageScalingButton card = new CustomImageScalingButton(
-                    "images/gamecardouter.png", 400, 700, 0, 0, 400, 700,
-                    () -> System.out.println("I am button " + cardNumber));
+
+            // TODO: make it read from the file and put it into the card here
+            Game game = new Game("Game " + cardNumber, LocalDate.of(2020, 1, 1), "Genre");
+
+            ArrayList<GameCopy> copies = new ArrayList<>();
+            copies.add(new GameCopy("PC", "Digital"));
+
+            M0GameCard card = new M0GameCard("file:src/images/gamecardouter.png", game, copies,
+                    null, null, null,
+                    LocalDate.of(2024, 1, 1));
+
             flowPaneforcards.getChildren().add(card);
         }
 
