@@ -1,41 +1,42 @@
 package gui;
 
-import gamecollection.Game;
-import gamecollection.GameCopy;
+import gamecollection.GameCard;
+import gamecollection.controller.GameController;
 import javafx.geometry.Insets;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 
-import java.time.LocalDate;
-import java.util.ArrayList;
-
 
 public class M0LibraryMenu extends HBox
 {
-    public M0LibraryMenu()
+    public M0LibraryMenu(GameController controller)
     {
         FlowPane flowPaneforcards = new FlowPane(50,50);
         flowPaneforcards.setHgap(33);
         flowPaneforcards.setVgap(10);
         flowPaneforcards.setPadding(new Insets(25, 25, 25, 150));
 
-        for (int i = 0; i < 17; i++)
+        if (controller == null || controller.getNumberOfGames() == 0)
         {
-            final int cardNumber = i + 1;
+            Label emptyLabel = new Label("No games found");
+            emptyLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px;");
+            flowPaneforcards.getChildren().add(emptyLabel);
+        }
+        else
+        {
+            for (int i = 0; i < controller.getNumberOfGames(); i++)
+            {
+                GameCard model = controller.getGameCard(i);
 
-            // TODO: make it read from the file and put it into the card here
-            Game game = new Game("Game " + cardNumber, LocalDate.of(2020, 1, 1), "Genre");
+                M0GameCard card = new M0GameCard(
+                        model,
+                        "file:src/images/missing.png");
 
-            ArrayList<GameCopy> copies = new ArrayList<>();
-            copies.add(new GameCopy("PC", "Digital"));
-
-            M0GameCard card = new M0GameCard("file:src/images/gamecardouter.png", game, copies,
-                    null, null, null,
-                    LocalDate.of(2024, 1, 1));
-
-            flowPaneforcards.getChildren().add(card);
+                flowPaneforcards.getChildren().add(card);
+            }
         }
 
         ScrollPane scrollPane = new ScrollPane(flowPaneforcards);
@@ -47,7 +48,5 @@ public class M0LibraryMenu extends HBox
 
         HBox.setHgrow(scrollPane, Priority.ALWAYS);
         this.getChildren().add(scrollPane);
-
     }
-
 }
