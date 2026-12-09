@@ -11,80 +11,75 @@ import javafx.scene.layout.*;
 
 import java.io.IOException;
 
-public class UiCode extends Application
-{
-  private static final String DATA_FILE = "controllerTest.dat";
-  private static final String DEFAULT_COLLECTOR = "Artur";
+public class UiCode extends Application {
+    private static final String DATA_FILE = "controllerTest.dat";
+    private static final String DEFAULT_COLLECTOR = "Artur";
 
-  private Scene scene;
-  private HBox middlebox = new HBox();
-  private GameModelManager modelManager;
-  private GameController controller;
+    private Scene scene;
+    private HBox middlebox = new HBox();
+    private GameModelManager modelManager;
+    private GameController controller;
 
-  public void start(Stage window)
-  {
-    //Side menu
-    SideMenu side_menu = new SideMenu(this);
+    public void start(Stage window) {
+        SideMenu side_menu = new SideMenu(this);
 
-    initializeData();
+        initializeData();
 
-    updateMenu(0);
+        updateMenu(0);
 
-    // You won't believe what is this...
-    Background background = new Background();
+        Background background = new Background();
 
-    // Everything box
-    StackPane mainPane = new StackPane();
-    mainPane.setMinSize(1280, 720);
-    mainPane.setMaxSize(1600, 900);
-    mainPane.getChildren().addAll(
-            background,
-            middlebox,
-            side_menu
-    );
-    StackPane.setAlignment(side_menu, Pos.CENTER_LEFT);
+        StackPane mainPane = new StackPane();
 
-    scene = new Scene(mainPane);
+        mainPane.setMinSize(1280, 720);
+        mainPane.setMaxSize(1600, 900);
 
-    window.setScene(scene);
-    window.setResizable(true);
-    window.show();
+        mainPane.getChildren().addAll(
+                background,
+                middlebox,
+                side_menu);
+
+        StackPane.setAlignment(side_menu, Pos.CENTER_LEFT);
+
+        scene = new Scene(mainPane);
+
+        window.setScene(scene);
+        window.setResizable(true);
+        window.show();
     }
 
-    // Loads the saved collectors and selects Artur as the default collector.
-    private void initializeData()
-    {
-        try
-        {
+    private void initializeData() {
+        try {
             modelManager = new GameModelManager(DATA_FILE);
 
             Collector defaultCollector = findCollector(DEFAULT_COLLECTOR);
-            if (defaultCollector != null)
-            {
-                controller = new GameController(modelManager, defaultCollector);
-                System.out.println("Loaded " + controller.getNumberOfGames()
-                        + " games for " + defaultCollector.getUsername());
+
+            if (defaultCollector != null) {
+                controller = new GameController(
+                        modelManager, defaultCollector);
+
+                System.out.println(
+                        "Loaded " + controller.getNumberOfGames()
+                                + " games for "
+                                + defaultCollector.getUsername());
+            } else {
+                System.out.println(
+                        "No collectors found in " + DATA_FILE);
             }
-            else
-            {
-                System.out.println("No collectors found in " + DATA_FILE);
-            }
-        }
-        catch (IOException | ClassNotFoundException e)
-        {
-            System.out.println("Could not load " + DATA_FILE + ": " + e.getMessage());
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println(
+                    "Could not load " + DATA_FILE
+                            + ": " + e.getMessage());
         }
     }
 
-    // Finds a collector by username, falling back to the first one.
-    private Collector findCollector(String username)
-    {
-        for (int i = 0; i < modelManager.getNumberOfCollectors(); i++)
-        {
+    private Collector findCollector(String username) {
+        for (int i = 0; i < modelManager.getNumberOfCollectors(); i++) {
             Collector collector = modelManager.getCollector(i);
-            if (collector != null
-                    && username.equalsIgnoreCase(collector.getUsername()))
-            {
+
+            if (collector != null &&
+                    username.equalsIgnoreCase(
+                            collector.getUsername())) {
                 return collector;
             }
         }
@@ -94,34 +89,48 @@ public class UiCode extends Application
                 : null;
     }
 
-    //this is a method for updating the contents of the middlebox using the java classes - Library/AddGame/Compair/Profile
-    public void updateMenu(int menuState)
-    {
-        middlebox.getChildren().clear();
-        M0LibraryMenu libraryMenu = new M0LibraryMenu(controller);
-        M1AddGameMenu addGameMenu = new M1AddGameMenu();
-        M2CompairMenu compairMenu = new M2CompairMenu();
-        M3ProfileMenu profileMenu = new M3ProfileMenu();
+    public void updateMenu(int menuState) {
+        if (scene != null) {
+            StackPane root = (StackPane) scene.getRoot();
 
-        switch (menuState)
-        {
-            case 0:
-                // library menu sets its own window width
+            root.getChildren().removeIf(
+                    node -> node instanceof M1AddGameMenu);
+        }
+
+        middlebox.getChildren().clear();
+
+        switch (menuState) {
+            case 0: {
+                M0LibraryMenu libraryMenu = new M0LibraryMenu(controller);
+
                 HBox.setHgrow(libraryMenu, Priority.ALWAYS);
+
                 middlebox.getChildren().add(libraryMenu);
                 break;
+            }
 
-            case 1:
-                middlebox.getChildren().add(addGameMenu);
+            case 1: {
+                M1AddGameMenu addGameMenu = new M1AddGameMenu(controller, this);
+
+                StackPane root = (StackPane) scene.getRoot();
+
+                root.getChildren().add(addGameMenu);
                 break;
+            }
 
-            case 2:
+            case 2: {
+                M2CompairMenu compairMenu = new M2CompairMenu();
+
                 middlebox.getChildren().add(compairMenu);
                 break;
+            }
 
-            case 3:
+            case 3: {
+                M3ProfileMenu profileMenu = new M3ProfileMenu();
+
                 middlebox.getChildren().add(profileMenu);
                 break;
+            }
         }
     }
 }
