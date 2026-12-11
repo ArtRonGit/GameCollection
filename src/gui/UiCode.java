@@ -1,6 +1,7 @@
 package gui;
 
 import gamecollection.Collector;
+import gamecollection.GameCard;
 import gamecollection.GameModelManager;
 import gamecollection.controller.GameController;
 import javafx.application.Application;
@@ -101,7 +102,7 @@ public class UiCode extends Application {
 
         switch (menuState) {
             case 0: {
-                M0LibraryMenu libraryMenu = new M0LibraryMenu(controller);
+                M0LibraryMenu libraryMenu = new M0LibraryMenu(controller, this::showCardInspection);
 
                 HBox.setHgrow(libraryMenu, Priority.ALWAYS);
 
@@ -119,18 +120,28 @@ public class UiCode extends Application {
             }
 
             case 2: {
-                M2CompairMenu compairMenu = new M2CompairMenu();
-
-                middlebox.getChildren().add(compairMenu);
-                break;
-            }
-
-            case 3: {
-                M3ProfileMenu profileMenu = new M3ProfileMenu();
+                M2ProfileMenu profileMenu = new M2ProfileMenu();
 
                 middlebox.getChildren().add(profileMenu);
                 break;
             }
         }
+    }
+
+    // Opens the detail screen for the card that was clicked.
+    private void showCardInspection(GameCard gameCard)
+    {
+        String username = controller != null && controller.getCurrentCollector() != null
+                ? controller.getCurrentCollector().getUsername()
+                : "Unknown";
+
+        middlebox.getChildren().clear();
+        M0CardInspection inspection = new M0CardInspection(
+                gameCard,
+                username,
+                () -> updateMenu(0));
+
+        HBox.setHgrow(inspection, Priority.ALWAYS);
+        middlebox.getChildren().add(inspection);
     }
 }

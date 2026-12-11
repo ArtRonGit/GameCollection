@@ -4,10 +4,10 @@ import gamecollection.GameCard;
 import gamecollection.GameCopy;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
@@ -25,10 +25,6 @@ public class M0GameCard extends StackPane
 
     private static final String DEFAULT_OUTER_CARD = "file:src/images/gamecardouter.png";
     private static final String DEFAULT_BOX_ART = "file:src/images/missing.png";
-
-    private static final double ACTION_BUTTON_WIDTH = 100;
-    private static final double ACTION_BUTTON_HEIGHT = 50;
-    private static final String ACTION_BUTTON_IMAGE = "file:src/images/actionbutton.png";
 
     private final GameCard gameCard;
 
@@ -53,6 +49,7 @@ public class M0GameCard extends StackPane
         setMinSize(CARD_WIDTH, CARD_HEIGHT);
         setPrefSize(CARD_WIDTH, CARD_HEIGHT);
         setMaxSize(CARD_WIDTH, CARD_HEIGHT);
+        setCursor(Cursor.HAND);
 
         // Hover scaling, like CustomImageScalingButton
         hoverProperty().addListener((obs, wasHovered, isHovered) ->
@@ -97,21 +94,11 @@ public class M0GameCard extends StackPane
         VBox labelsBox = new VBox(5,
                 gametxt, ratingtxt, genretxt, releasedatetxt, copiestxt);
         labelsBox.setAlignment(Pos.BOTTOM_CENTER);
-        labelsBox.setPadding(new Insets(0, 0, 150, 0));
+        labelsBox.setPadding(new Insets(0, 0, 100, 0));
+        labelsBox.setMouseTransparent(true);
         StackPane.setAlignment(labelsBox, Pos.BOTTOM_CENTER);
 
-        // Custom image buttons below the labels
-        CustomImageScalingButton inspectButton = createActionButton("Inspect",
-                () -> System.out.println("Inspect: " + titleText()));
-        CustomImageScalingButton editButton = createActionButton("Edit",
-                () -> System.out.println("Edit: " + titleText()));
-
-        HBox buttonsBox = new HBox(8, inspectButton, editButton);
-        buttonsBox.setAlignment(Pos.BOTTOM_CENTER);
-        buttonsBox.setPadding(new Insets(10, 10, 30, 10));
-        StackPane.setAlignment(buttonsBox, Pos.BOTTOM_CENTER);
-
-        getChildren().addAll(boxArtPane, outerCardView, labelsBox, buttonsBox);
+        getChildren().addAll(boxArtPane, outerCardView, labelsBox);
 
         refresh();
     }
@@ -204,27 +191,6 @@ public class M0GameCard extends StackPane
     private static String orDefault(String value, String fallback)
     {
         return value == null || value.isBlank() ? fallback : value;
-    }
-
-    private static CustomImageScalingButton createActionButton(String text, Runnable action)
-    {
-        CustomImageScalingButton button = new CustomImageScalingButton(
-                ACTION_BUTTON_IMAGE,
-                ACTION_BUTTON_WIDTH, ACTION_BUTTON_HEIGHT,
-                0, 0,
-                ACTION_BUTTON_WIDTH, ACTION_BUTTON_HEIGHT,
-                action);
-
-        Label label = new Label(text);
-        label.setMouseTransparent(true);
-        label.setStyle(
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 14px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.9), 4, 0.6, 0, 1);");
-        button.getChildren().add(label);
-
-        return button;
     }
 
     private static Image loadImage(String preferred, String fallback)

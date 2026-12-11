@@ -5,14 +5,17 @@ import gamecollection.controller.GameController;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 
+import java.util.function.Consumer;
+
 
 public class M0LibraryMenu extends HBox
 {
-    public M0LibraryMenu(GameController controller)
+    public M0LibraryMenu(GameController controller, Consumer<GameCard> onCardSelected)
     {
         FlowPane flowPaneforcards = new FlowPane(50,50);
         flowPaneforcards.setHgap(33);
@@ -34,6 +37,17 @@ public class M0LibraryMenu extends HBox
                 M0GameCard card = new M0GameCard(
                         model,
                         "file:src/images/missing.png");
+
+                if (onCardSelected != null)
+                {
+                    card.setOnMouseClicked(event ->
+                    {
+                        if (event.getButton() == MouseButton.PRIMARY)
+                        {
+                            onCardSelected.accept(model);
+                        }
+                    });
+                }
 
                 flowPaneforcards.getChildren().add(card);
             }

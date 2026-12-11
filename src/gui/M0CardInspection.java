@@ -24,9 +24,9 @@ public class M0CardInspection extends StackPane
     private static final String PANEL_STYLE =
             "-fx-background-color: #f7f7f7;" +
             "-fx-background-radius: 16;" +
-            "-fx-border-color: red;" +
+            "-fx-border-color: #c9c9c9;" +
             "-fx-border-radius: 16;" +
-            "-fx-border-width: 2;";
+            "-fx-border-width: 1;";
 
     private static final String HEADING_STYLE =
             "-fx-text-fill: #1a1a1a;" +
@@ -44,13 +44,11 @@ public class M0CardInspection extends StackPane
 
     public M0CardInspection(GameCard gameCard, String username, Runnable onBack)
     {
-        setPadding(new Insets(15, 10, 15, 50));
-        setStyle("-fx-border-color: red; -fx-border-width: 2;");
+        setPadding(new Insets(30, 100, 30, 100));
 
         VBox content = new VBox(20);
         content.setMaxWidth(Double.MAX_VALUE);
         content.setMaxHeight(Double.MAX_VALUE);
-        content.setStyle("-fx-border-color: red; -fx-border-width: 2;");
 
         Button backButton = new Button("<  Back");
         backButton.setStyle(
@@ -79,7 +77,6 @@ public class M0CardInspection extends StackPane
         picturePanel.setPrefSize(320, 320);
         picturePanel.setMaxSize(320, 320);
         picturePanel.setPadding(new Insets(2));
-        picturePanel.setStyle("-fx-border-color: red; -fx-border-width: 2;");
 
         Label title = new Label(titleText(gameCard));
         title.setWrapText(true);
@@ -108,7 +105,6 @@ public class M0CardInspection extends StackPane
 
         HBox topRow = new HBox(18, backButton, picturePanel, title, spacer, profile);
         topRow.setAlignment(Pos.TOP_LEFT);
-        topRow.setStyle("-fx-border-color: red; -fx-border-width: 2;");
 
         VBox infoBox = buildInfoBox(gameCard);
         HBox.setHgrow(infoBox, Priority.ALWAYS);
@@ -117,7 +113,6 @@ public class M0CardInspection extends StackPane
 
         HBox detailsRow = new HBox(20, infoBox, notesBox);
         detailsRow.setAlignment(Pos.TOP_LEFT);
-        detailsRow.setStyle("-fx-border-color: red; -fx-border-width: 2;");
         VBox.setVgrow(detailsRow, Priority.ALWAYS);
 
         content.getChildren().addAll(topRow, detailsRow);
@@ -182,7 +177,6 @@ public class M0CardInspection extends StackPane
         HBox row = new HBox(15, name, text);
         row.setAlignment(Pos.TOP_LEFT);
         row.setMaxWidth(Double.MAX_VALUE);
-        row.setStyle("-fx-border-color: red; -fx-border-width: 2;");
         return row;
     }
 
@@ -197,7 +191,6 @@ public class M0CardInspection extends StackPane
         text.setMaxWidth(600);
 
         VBox block = new VBox(6, name, text);
-        block.setStyle("-fx-border-color: red; -fx-border-width: 2;");
         return block;
     }
 

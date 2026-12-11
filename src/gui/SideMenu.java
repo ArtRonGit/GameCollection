@@ -42,23 +42,15 @@ public class SideMenu extends HBox
                 });
 
         CustomImageScalingButton button3 = new CustomImageScalingButton(
-                "images/compare.png", 200, 200, 100, 0, 200, 200,
+                "images/profile.png", 200, 200, 100, 0, 200, 200,
                 () -> {
                     menuState = 2;
                     uiCode.updateMenu(menuState);
                     System.out.println("Menu state: " + menuState);
                 });
 
-        CustomImageScalingButton button4 = new CustomImageScalingButton(
-                "images/profile.png", 200, 200, 100, 0, 200, 200,
-                () -> {
-                    menuState = 3;
-                    uiCode.updateMenu(menuState);
-                    System.out.println("Menu state: " + menuState);
-                });
-
         side_menu_buttons.getChildren().addAll(
-                button1, button2, button3, button4
+                button1, button2, button3
         );
 
         // Add VBox to HBox
