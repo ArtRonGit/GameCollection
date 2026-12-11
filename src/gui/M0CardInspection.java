@@ -2,15 +2,18 @@ package gui;
 
 import gamecollection.GameCard;
 import gamecollection.GameCopy;
+import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
@@ -68,19 +71,32 @@ public class M0CardInspection extends StackPane
         });
 
         ImageView boxArt = new ImageView(new Image(BOX_ART));
-        boxArt.setFitWidth(316);
-        boxArt.setFitHeight(316);
         boxArt.setPreserveRatio(true);
 
         StackPane picturePanel = new StackPane(boxArt);
-        picturePanel.setMinSize(320, 320);
-        picturePanel.setPrefSize(320, 320);
-        picturePanel.setMaxSize(320, 320);
+        picturePanel.setMinWidth(0);
+        picturePanel.setPrefWidth(320);
+        picturePanel.setMaxWidth(Double.MAX_VALUE);
+        picturePanel.setMinHeight(0);
+        picturePanel.setPrefHeight(320);
         picturePanel.setPadding(new Insets(2));
+
+        // Keep the picture square and let it scale with its grid column.
+        boxArt.fitWidthProperty().bind(picturePanel.widthProperty().subtract(4));
+        boxArt.fitHeightProperty().bind(picturePanel.heightProperty().subtract(4));
+        picturePanel.widthProperty().addListener((obs, oldWidth, newWidth) ->
+        {
+            if (newWidth.doubleValue() > 0)
+            {
+                picturePanel.setPrefHeight(newWidth.doubleValue());
+            }
+        });
 
         Label title = new Label(titleText(gameCard));
         title.setWrapText(true);
-        title.setMaxWidth(500);
+        title.setMaxWidth(Double.MAX_VALUE);
+        title.setAlignment(Pos.CENTER);
+        title.setTextAlignment(TextAlignment.CENTER);
         title.setStyle(
                 "-fx-text-fill: #1a1a1a;" +
                 "-fx-font-size: 40px;" +
@@ -90,8 +106,8 @@ public class M0CardInspection extends StackPane
                 "-fx-padding: 10 20 10 20;");
 
         Label profile = new Label("Profile\n" + orDefault(username, "Unknown"));
-        profile.setTextAlignment(TextAlignment.RIGHT);
-        profile.setAlignment(Pos.CENTER_RIGHT);
+        profile.setTextAlignment(TextAlignment.CENTER);
+        profile.setAlignment(Pos.CENTER);
         profile.setStyle(
                 "-fx-text-fill: #1a1a1a;" +
                 "-fx-font-size: 22px;" +
@@ -100,11 +116,40 @@ public class M0CardInspection extends StackPane
                 "-fx-background-radius: 14;" +
                 "-fx-padding: 10 20 10 20;");
 
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        GridPane topRow = new GridPane();
+        topRow.setHgap(18);
+        topRow.setAlignment(Pos.CENTER);
+        topRow.setMaxWidth(Double.MAX_VALUE);
 
-        HBox topRow = new HBox(18, backButton, picturePanel, title, spacer, profile);
-        topRow.setAlignment(Pos.TOP_LEFT);
+        ColumnConstraints backColumn = new ColumnConstraints();
+        backColumn.setPercentWidth(20);
+        ColumnConstraints pictureColumn = new ColumnConstraints();
+        pictureColumn.setPercentWidth(20);
+        ColumnConstraints titleColumn = new ColumnConstraints();
+        titleColumn.setPercentWidth(40);
+        ColumnConstraints profileColumn = new ColumnConstraints();
+        profileColumn.setPercentWidth(20);
+        topRow.getColumnConstraints().addAll(
+                backColumn, pictureColumn, titleColumn, profileColumn);
+
+        topRow.add(backButton, 0, 0);
+        topRow.add(picturePanel, 1, 0);
+        topRow.add(title, 2, 0);
+        topRow.add(profile, 3, 0);
+
+        GridPane.setHalignment(backButton, HPos.CENTER);
+        GridPane.setValignment(backButton, VPos.CENTER);
+        GridPane.setFillWidth(backButton, false);
+        GridPane.setHalignment(picturePanel, HPos.CENTER);
+        GridPane.setValignment(picturePanel, VPos.CENTER);
+        GridPane.setFillWidth(picturePanel, true);
+        GridPane.setFillHeight(picturePanel, false);
+        GridPane.setHalignment(title, HPos.CENTER);
+        GridPane.setValignment(title, VPos.CENTER);
+        GridPane.setFillWidth(title, true);
+        GridPane.setHalignment(profile, HPos.CENTER);
+        GridPane.setValignment(profile, VPos.CENTER);
+        GridPane.setFillWidth(profile, false);
 
         VBox infoBox = buildInfoBox(gameCard);
         HBox.setHgrow(infoBox, Priority.ALWAYS);
