@@ -120,12 +120,20 @@ public class UiCode extends Application {
             }
 
             case 2: {
-                M2ProfileMenu profileMenu = new M2ProfileMenu();
+                M2ProfileMenu profileMenu = new M2ProfileMenu(this, modelManager, controller);
 
+                HBox.setHgrow(profileMenu, Priority.ALWAYS);
                 middlebox.getChildren().add(profileMenu);
                 break;
             }
         }
+    }
+
+    // Called by the profile menu when the user picks a collector
+    public void switchCollector(Collector collector)
+    {
+        controller = new GameController(modelManager, collector);
+        updateMenu(0);
     }
 
     // Opens the detail screen for the card that was clicked.
@@ -143,5 +151,11 @@ public class UiCode extends Application {
 
         HBox.setHgrow(inspection, Priority.ALWAYS);
         middlebox.getChildren().add(inspection);
+    }
+
+    // Called by the side menu's export button
+    public void exportToJson()
+    {
+        JsonExporter.export(controller, scene.getWindow());
     }
 }

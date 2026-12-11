@@ -57,7 +57,7 @@ public class M0CardInspection extends StackPane
         backButton.setStyle(
                 "-fx-background-color: #2b2b2b;" +
                 "-fx-text-fill: white;" +
-                "-fx-font-size: 15px;" +
+                "-fx-font-size: 20px;" +
                 "-fx-font-weight: bold;" +
                 "-fx-background-radius: 10;" +
                 "-fx-padding: 8 18 8 18;" +
