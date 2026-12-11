@@ -49,8 +49,12 @@ public class SideMenu extends HBox
                     System.out.println("Menu state: " + menuState);
                 });
 
+        CustomImageScalingButton button4 = new CustomImageScalingButton(
+                "", 200, 200, 100, 0, 200, 200,
+                () -> uiCode.exportToJson());
+
         side_menu_buttons.getChildren().addAll(
-                button1, button2, button3
+                button1, button2, button3, button4
         );
 
         // Add VBox to HBox
@@ -82,5 +86,6 @@ public class SideMenu extends HBox
         VBox OpenMenuButton = new VBox();
         OpenMenuButton.getChildren().add(MenuOpenButton);
         this.getChildren().addAll(OpenMenuButton);
+
     }
 }
