@@ -9,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.layout.*;
+import javafx.scene.control.Alert;
 
 import java.io.IOException;
 
@@ -130,15 +131,13 @@ public class UiCode extends Application {
     }
 
     // Called by the profile menu when the user picks a collector
-    public void switchCollector(Collector collector)
-    {
+    public void switchCollector(Collector collector) {
         controller = new GameController(modelManager, collector);
         updateMenu(0);
     }
 
     // Opens the detail screen for the card that was clicked.
-    private void showCardInspection(GameCard gameCard)
-    {
+    private void showCardInspection(GameCard gameCard) {
         String username = controller != null && controller.getCurrentCollector() != null
                 ? controller.getCurrentCollector().getUsername()
                 : "Unknown";
@@ -147,15 +146,37 @@ public class UiCode extends Application {
         M0CardInspection inspection = new M0CardInspection(
                 gameCard,
                 username,
-                () -> updateMenu(0));
+                () -> updateMenu(0),
+                () -> deleteGame(gameCard));
 
         HBox.setHgrow(inspection, Priority.ALWAYS);
         middlebox.getChildren().add(inspection);
     }
 
+    // DELETE GAME AND RETURN TO THE LIBRARY
+
+    private void deleteGame(GameCard gameCard) {
+        try {
+            if (controller.deleteGame(gameCard)) {
+                updateMenu(0);
+            } else {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+
+                alert.setContentText("Game not found in this profile.");
+
+                alert.showAndWait();
+            }
+        } catch (IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+
+            alert.setContentText("Could not save changes: " + e.getMessage());
+
+            alert.showAndWait();
+        }
+    }
+
     // Called by the side menu's export button
-    public void exportToJson()
-    {
+    public void exportToJson() {
         JsonExporter.export(controller, scene.getWindow());
     }
 }

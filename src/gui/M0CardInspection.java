@@ -17,36 +17,34 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
+import javafx.scene.control.Alert; // dialog window
+import javafx.scene.control.ButtonType; // Types of buttons in window
+import javafx.scene.layout.Region;
 
 import java.time.LocalDate;
 
-public class M0CardInspection extends StackPane
-{
+public class M0CardInspection extends StackPane {
     private static final String BOX_ART = "file:src/images/missing.png";
 
-    private static final String PANEL_STYLE =
-            "-fx-background-color: #f7f7f7;" +
+    private static final String PANEL_STYLE = "-fx-background-color: #f7f7f7;" +
             "-fx-background-radius: 16;" +
             "-fx-border-color: #c9c9c9;" +
             "-fx-border-radius: 16;" +
             "-fx-border-width: 1;";
 
-    private static final String HEADING_STYLE =
-            "-fx-text-fill: #1a1a1a;" +
+    private static final String HEADING_STYLE = "-fx-text-fill: #1a1a1a;" +
             "-fx-font-size: 22px;" +
             "-fx-font-weight: bold;";
 
-    private static final String FIELD_STYLE =
-            "-fx-text-fill: #5a5a5a;" +
+    private static final String FIELD_STYLE = "-fx-text-fill: #5a5a5a;" +
             "-fx-font-size: 14px;" +
             "-fx-font-weight: bold;";
 
-    private static final String VALUE_STYLE =
-            "-fx-text-fill: #202020;" +
+    private static final String VALUE_STYLE = "-fx-text-fill: #202020;" +
             "-fx-font-size: 16px;";
 
-    public M0CardInspection(GameCard gameCard, String username, Runnable onBack)
-    {
+    public M0CardInspection(GameCard gameCard, String username,
+            Runnable onBack, Runnable onDelete) {
         setPadding(new Insets(30, 100, 30, 100));
 
         VBox content = new VBox(20);
@@ -56,16 +54,14 @@ public class M0CardInspection extends StackPane
         Button backButton = new Button("<  Back");
         backButton.setStyle(
                 "-fx-background-color: #2b2b2b;" +
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 20px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-background-radius: 10;" +
-                "-fx-padding: 8 18 8 18;" +
-                "-fx-cursor: hand;");
-        backButton.setOnAction(e ->
-        {
-            if (onBack != null)
-            {
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 20px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 10;" +
+                        "-fx-padding: 8 18 8 18;" +
+                        "-fx-cursor: hand;");
+        backButton.setOnAction(e -> {
+            if (onBack != null) {
                 onBack.run();
             }
         });
@@ -84,10 +80,8 @@ public class M0CardInspection extends StackPane
         // Keep the picture square and let it scale with its grid column.
         boxArt.fitWidthProperty().bind(picturePanel.widthProperty().subtract(4));
         boxArt.fitHeightProperty().bind(picturePanel.heightProperty().subtract(4));
-        picturePanel.widthProperty().addListener((obs, oldWidth, newWidth) ->
-        {
-            if (newWidth.doubleValue() > 0)
-            {
+        picturePanel.widthProperty().addListener((obs, oldWidth, newWidth) -> {
+            if (newWidth.doubleValue() > 0) {
                 picturePanel.setPrefHeight(newWidth.doubleValue());
             }
         });
@@ -99,22 +93,22 @@ public class M0CardInspection extends StackPane
         title.setTextAlignment(TextAlignment.CENTER);
         title.setStyle(
                 "-fx-text-fill: #1a1a1a;" +
-                "-fx-font-size: 40px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-background-color: #f7f7f7;" +
-                "-fx-background-radius: 14;" +
-                "-fx-padding: 10 20 10 20;");
+                        "-fx-font-size: 40px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-color: #f7f7f7;" +
+                        "-fx-background-radius: 14;" +
+                        "-fx-padding: 10 20 10 20;");
 
         Label profile = new Label("Profile\n" + orDefault(username, "Unknown"));
         profile.setTextAlignment(TextAlignment.CENTER);
         profile.setAlignment(Pos.CENTER);
         profile.setStyle(
                 "-fx-text-fill: #1a1a1a;" +
-                "-fx-font-size: 22px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-background-color: #f7f7f7;" +
-                "-fx-background-radius: 14;" +
-                "-fx-padding: 10 20 10 20;");
+                        "-fx-font-size: 22px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-color: #f7f7f7;" +
+                        "-fx-background-radius: 14;" +
+                        "-fx-padding: 10 20 10 20;");
 
         GridPane topRow = new GridPane();
         topRow.setHgap(18);
@@ -151,7 +145,7 @@ public class M0CardInspection extends StackPane
         GridPane.setValignment(profile, VPos.CENTER);
         GridPane.setFillWidth(profile, false);
 
-        VBox infoBox = buildInfoBox(gameCard);
+        VBox infoBox = buildInfoBox(gameCard, onDelete);
         HBox.setHgrow(infoBox, Priority.ALWAYS);
 
         VBox notesBox = buildNotesBox(gameCard);
@@ -164,8 +158,7 @@ public class M0CardInspection extends StackPane
         getChildren().add(content);
     }
 
-    private VBox buildInfoBox(GameCard gameCard)
-    {
+    private VBox buildInfoBox(GameCard gameCard, Runnable onDelete) {
         Label heading = new Label("Details");
         heading.setStyle(HEADING_STYLE);
 
@@ -183,11 +176,51 @@ public class M0CardInspection extends StackPane
                 createInfoRow("Rating", ratingText(gameCard)),
                 createInfoBlock("Review", reviewText(gameCard)));
 
+        // DELETE GAME BUTTON
+
+        Button deleteButton = new Button("Delete Game");
+
+        deleteButton.setStyle(
+                "-fx-background-color: #c0392b;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 10;" +
+                        "-fx-padding: 10 20;");
+
+        deleteButton.setOnAction(e -> {
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+
+            alert.setTitle("Delete Game");
+            alert.setHeaderText("Delete " + gameCard.getGame().getTitle() + "?");
+            alert.setContentText("This action cannot be undone.");
+
+            alert.getButtonTypes().setAll(ButtonType.YES, ButtonType.NO);
+
+            ButtonType result = alert.showAndWait().orElse(ButtonType.NO);
+
+            if (result == ButtonType.YES) {
+                onDelete.run();
+            }
+        });
+
+        // BUTTON POSITION
+
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        HBox buttonBox = new HBox(15);
+        buttonBox.setAlignment(Pos.CENTER_RIGHT);
+
+        buttonBox.getChildren().add(deleteButton);
+
+        infoBox.getChildren().addAll(spacer, buttonBox);
+
+        deleteButton.setCursor(javafx.scene.Cursor.HAND);
         return infoBox;
     }
 
-    private VBox buildNotesBox(GameCard gameCard)
-    {
+    private VBox buildNotesBox(GameCard gameCard) {
         Label heading = new Label("Notes");
         heading.setStyle(HEADING_STYLE);
 
@@ -206,8 +239,7 @@ public class M0CardInspection extends StackPane
         return notesBox;
     }
 
-    private HBox createInfoRow(String field, String value)
-    {
+    private HBox createInfoRow(String field, String value) {
         Label name = new Label(field);
         name.setStyle(FIELD_STYLE);
         name.setPrefWidth(130);
@@ -225,8 +257,7 @@ public class M0CardInspection extends StackPane
         return row;
     }
 
-    private VBox createInfoBlock(String field, String value)
-    {
+    private VBox createInfoBlock(String field, String value) {
         Label name = new Label(field);
         name.setStyle(FIELD_STYLE);
 
@@ -239,19 +270,15 @@ public class M0CardInspection extends StackPane
         return block;
     }
 
-    private static String titleText(GameCard gameCard)
-    {
-        if (gameCard == null || gameCard.getGame() == null)
-        {
+    private static String titleText(GameCard gameCard) {
+        if (gameCard == null || gameCard.getGame() == null) {
             return "Unknown game";
         }
         return orDefault(gameCard.getGame().getTitle(), "Unknown game");
     }
 
-    private static String releaseDateText(GameCard gameCard)
-    {
-        if (gameCard == null || gameCard.getGame() == null)
-        {
+    private static String releaseDateText(GameCard gameCard) {
+        if (gameCard == null || gameCard.getGame() == null) {
             return "Unknown release date";
         }
 
@@ -259,33 +286,26 @@ public class M0CardInspection extends StackPane
         return date != null ? date.toString() : "Unknown release date";
     }
 
-    private static String genreText(GameCard gameCard)
-    {
-        if (gameCard == null || gameCard.getGame() == null)
-        {
+    private static String genreText(GameCard gameCard) {
+        if (gameCard == null || gameCard.getGame() == null) {
             return "Unknown genre";
         }
         return orDefault(gameCard.getGame().getGenre(), "Unknown genre");
     }
 
-    private static String copiesText(GameCard gameCard)
-    {
-        if (gameCard == null || gameCard.getNumberOfCopies() == 0)
-        {
+    private static String copiesText(GameCard gameCard) {
+        if (gameCard == null || gameCard.getNumberOfCopies() == 0) {
             return "No copies";
         }
 
         StringBuilder text = new StringBuilder();
-        for (int i = 0; i < gameCard.getNumberOfCopies(); i++)
-        {
+        for (int i = 0; i < gameCard.getNumberOfCopies(); i++) {
             GameCopy copy = gameCard.getCopy(i);
-            if (copy == null)
-            {
+            if (copy == null) {
                 continue;
             }
 
-            if (text.length() > 0)
-            {
+            if (text.length() > 0) {
                 text.append(", ");
             }
             text.append(orDefault(copy.getConsole(), "?"));
@@ -296,33 +316,27 @@ public class M0CardInspection extends StackPane
         return text.length() == 0 ? "No copies" : text.toString();
     }
 
-    private static String playedDateText(GameCard gameCard)
-    {
+    private static String playedDateText(GameCard gameCard) {
         LocalDate date = gameCard != null ? gameCard.getPlayedDate() : null;
         return date != null ? date.toString() : "Never played";
     }
 
-    private static String ratingText(GameCard gameCard)
-    {
-        if (gameCard == null || gameCard.getRating() == null)
-        {
+    private static String ratingText(GameCard gameCard) {
+        if (gameCard == null || gameCard.getRating() == null) {
             return "No rating";
         }
         return String.valueOf(gameCard.getRating());
     }
 
-    private static String reviewText(GameCard gameCard)
-    {
+    private static String reviewText(GameCard gameCard) {
         return orDefault(gameCard != null ? gameCard.getReview() : null, "No review");
     }
 
-    private static String notesText(GameCard gameCard)
-    {
+    private static String notesText(GameCard gameCard) {
         return orDefault(gameCard != null ? gameCard.getNotes() : null, "No notes");
     }
 
-    private static String orDefault(String value, String fallback)
-    {
+    private static String orDefault(String value, String fallback) {
         return value == null || value.isBlank() ? fallback : value;
     }
 }

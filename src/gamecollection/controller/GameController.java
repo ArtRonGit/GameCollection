@@ -80,6 +80,37 @@ public class GameController {
         }
     }
 
+    // DELETE THE SELECTED GAME AND SAVE
+
+    public boolean deleteGame(GameCard gameCard) throws IOException {
+        Collector collector = getCurrentCollector();
+
+        if (collector == null || gameCard == null) {
+            return false;
+        }
+
+        // SEARCHING FOR THE SELECTED GAME CARD
+
+        for (int i = 0; i < getNumberOfGames(); i++) {
+            if (getGameCard(i) == gameCard) {
+                removeGame(i);
+
+                try {
+                    save();
+                    return true;
+                } catch (IOException e) {
+                    // RESTORE GAME IF SAVING FAILS
+
+                    collector.getLibrary().addGameCard(gameCard);
+
+                    throw e;
+                }
+            }
+        }
+
+        return false;
+    }
+
     // GET NUMBER OF GAMES
 
     public int getNumberOfGames() {
