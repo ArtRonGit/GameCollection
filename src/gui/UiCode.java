@@ -10,6 +10,11 @@ import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.layout.*;
 import javafx.scene.control.Alert;
+import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.ChoiceDialog;
+import java.util.Optional;
+import gamecollection.GameCopy;
+import java.util.ArrayList;
 
 import java.io.IOException;
 
@@ -148,7 +153,9 @@ public class UiCode extends Application {
                 username,
                 () -> updateMenu(0),
                 () -> deleteGame(gameCard),
-                () -> showEditGame(gameCard));
+                () -> showEditGame(gameCard),
+                () -> addCopy(gameCard),
+                () -> removeCopy(gameCard));
 
         HBox.setHgrow(inspection, Priority.ALWAYS);
         middlebox.getChildren().add(inspection);
@@ -162,6 +169,95 @@ public class UiCode extends Application {
                 controller, this, gameCard);
 
         root.getChildren().add(editMenu);
+    }
+
+    // ADDING NEW GAME COPY
+
+    private void addCopy(GameCard gameCard) {
+        // ENTER CONSOLE
+
+        TextInputDialog dialog = new TextInputDialog();
+
+        dialog.setTitle("Add Copy");
+        dialog.setHeaderText("Add copy to " + gameCard.getGame().getTitle());
+        dialog.setContentText("Enter console:");
+
+        Optional<String> result = dialog.showAndWait();
+
+        if (result.isEmpty()) {
+            return;
+        }
+
+        String console = result.get().trim();
+
+        // CHECKING IF CONSOLE IS EMPTY
+
+        if (console.isBlank()) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+
+            alert.setContentText("Enter console!");
+
+            alert.showAndWait();
+
+            return;
+        }
+
+        // SELECT COPY TYPE
+
+        ChoiceDialog<String> copyDialog = new ChoiceDialog<>(
+                "Digital", "Digital", "Physical");
+
+        copyDialog.setTitle("Copy Type");
+        copyDialog.setHeaderText("Select copy type");
+        copyDialog.setContentText("Copy type:");
+
+        Optional<String> copyResult = copyDialog.showAndWait();
+
+        if (copyResult.isEmpty()) {
+            return;
+        }
+
+        String copyType = copyResult.get();
+
+        // SEARCHING FOR THE SELECTED GAME
+
+        for (int i = 0; i < controller.getNumberOfGames(); i++) {
+            if (controller.getGameCard(i) == gameCard) {
+                int oldNumberOfCopies = gameCard.getNumberOfCopies();
+
+                controller.addGameCopy(i, console, copyType);
+
+                // CHECKING FOR DUPLICATE COPY
+
+                if (oldNumberOfCopies == gameCard.getNumberOfCopies()) {
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+
+                    alert.setContentText("This copy already exists!");
+
+                    alert.showAndWait();
+
+                    return;
+                }
+
+                // SAVING NEW COPY
+
+                try {
+                    controller.save();
+
+                    showCardInspection(gameCard);
+                } catch (IOException e) {
+                    controller.removeGameCopy(i, oldNumberOfCopies);
+
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+
+                    alert.setContentText("Could not save copy!");
+
+                    alert.showAndWait();
+                }
+
+                return;
+            }
+        }
     }
 
     // DELETE GAME AND RETURN TO THE LIBRARY
@@ -183,6 +279,81 @@ public class UiCode extends Application {
             alert.setContentText("Could not save changes: " + e.getMessage());
 
             alert.showAndWait();
+        }
+    }
+
+    // REMOVING GAME COPY
+
+    private void removeCopy(GameCard gameCard) {
+        if (gameCard.getNumberOfCopies() == 0) {
+            return;
+        }
+
+        // CREATING LIST OF COPIES
+
+        ArrayList<String> copies = new ArrayList<>();
+
+        for (int i = 0; i < gameCard.getNumberOfCopies(); i++) {
+            GameCopy copy = gameCard.getCopy(i);
+
+            String copyName = copy.getConsole() + " - "
+                    + copy.getCopyType();
+
+            copies.add(copyName);
+        }
+
+        // SELECTING COPY TO REMOVE
+
+        ChoiceDialog<String> dialog = new ChoiceDialog<>(
+                copies.get(0), copies);
+
+        dialog.setTitle("Remove Copy");
+
+        dialog.setHeaderText("Remove copy from "
+                + gameCard.getGame().getTitle());
+
+        dialog.setContentText("Select copy:");
+
+        Optional<String> result = dialog.showAndWait();
+
+        if (result.isEmpty()) {
+            return;
+        }
+
+        // GETTING SELECTED COPY INDEX
+
+        int copyIndex = copies.indexOf(result.get());
+
+        if (copyIndex == -1) {
+            return;
+        }
+
+        // SEARCHING FOR THE GAME
+
+        for (int i = 0; i < controller.getNumberOfGames(); i++) {
+            if (controller.getGameCard(i) == gameCard) {
+                GameCopy removedCopy = gameCard.getCopy(copyIndex);
+
+                controller.removeGameCopy(i, copyIndex);
+
+                // SAVING CHANGES
+
+                try {
+                    controller.save();
+
+                    showCardInspection(gameCard);
+                } catch (IOException e) {
+                    gameCard.addCopy(removedCopy);
+
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+
+                    alert.setContentText("Could not remove copy!");
+
+                    alert.showAndWait();
+                }
+
+                return;
+            }
         }
     }
 

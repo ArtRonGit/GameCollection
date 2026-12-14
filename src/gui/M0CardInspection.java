@@ -44,7 +44,8 @@ public class M0CardInspection extends StackPane {
             "-fx-font-size: 16px;";
 
     public M0CardInspection(GameCard gameCard, String username,
-            Runnable onBack, Runnable onDelete, Runnable onEdit) {
+            Runnable onBack, Runnable onDelete, Runnable onEdit,
+            Runnable onAddCopy, Runnable onRemoveCopy) {
         setPadding(new Insets(30, 100, 30, 100));
 
         VBox content = new VBox(20);
@@ -145,7 +146,7 @@ public class M0CardInspection extends StackPane {
         GridPane.setValignment(profile, VPos.CENTER);
         GridPane.setFillWidth(profile, false);
 
-        VBox infoBox = buildInfoBox(gameCard, onDelete, onEdit);
+        VBox infoBox = buildInfoBox(gameCard, onDelete, onEdit, onAddCopy, onRemoveCopy);
         HBox.setHgrow(infoBox, Priority.ALWAYS);
 
         VBox notesBox = buildNotesBox(gameCard);
@@ -159,7 +160,7 @@ public class M0CardInspection extends StackPane {
     }
 
     private VBox buildInfoBox(GameCard gameCard, Runnable onDelete,
-            Runnable onEdit) {
+            Runnable onEdit, Runnable onAddCopy, Runnable onRemoveCopy) {
         Label heading = new Label("Details");
         heading.setStyle(HEADING_STYLE);
 
@@ -229,10 +230,53 @@ public class M0CardInspection extends StackPane {
 
         editButton.setOnAction(e -> onEdit.run());
 
+        // REMOVE COPY BUTTON
+
+        Button removeCopyButton = new Button("Remove Copy");
+
+        removeCopyButton.setStyle(
+                "-fx-background-color: #d97706;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 10;" +
+                        "-fx-padding: 10 20;");
+
+        removeCopyButton.setCursor(javafx.scene.Cursor.HAND);
+
+        removeCopyButton.setOnAction(e -> onRemoveCopy.run());
+
+        // DISABLE BUTTON IF GAME HAS NO COPIES
+
+        if (gameCard.getNumberOfCopies() == 0) {
+            removeCopyButton.setDisable(true);
+        }
+
         // ADDING BUTTONS
 
-        buttonBox.getChildren().addAll(editButton, deleteButton);
+        // ADD COPY BUTTON
 
+        Button addCopyButton = new Button("Add Copy");
+
+        addCopyButton.setStyle(
+                "-fx-background-color: #27864a;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 10;" +
+                        "-fx-padding: 10 20;");
+
+        addCopyButton.setCursor(javafx.scene.Cursor.HAND);
+
+        addCopyButton.setOnAction(e -> onAddCopy.run());
+
+        // ADDING BUTTONS
+
+        buttonBox.getChildren().addAll(
+                editButton,
+                addCopyButton,
+                removeCopyButton,
+                deleteButton);
         infoBox.getChildren().addAll(spacer, buttonBox);
 
         deleteButton.setCursor(javafx.scene.Cursor.HAND);
