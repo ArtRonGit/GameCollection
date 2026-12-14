@@ -147,10 +147,21 @@ public class UiCode extends Application {
                 gameCard,
                 username,
                 () -> updateMenu(0),
-                () -> deleteGame(gameCard));
+                () -> deleteGame(gameCard),
+                () -> showEditGame(gameCard));
 
         HBox.setHgrow(inspection, Priority.ALWAYS);
         middlebox.getChildren().add(inspection);
+    }
+    // OPEN EDIT GAME MENU
+
+    private void showEditGame(GameCard gameCard) {
+        StackPane root = (StackPane) scene.getRoot();
+
+        M1AddGameMenu editMenu = new M1AddGameMenu(
+                controller, this, gameCard);
+
+        root.getChildren().add(editMenu);
     }
 
     // DELETE GAME AND RETURN TO THE LIBRARY

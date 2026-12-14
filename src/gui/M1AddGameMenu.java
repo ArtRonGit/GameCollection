@@ -7,6 +7,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import gamecollection.GameCard;
 
 import java.io.IOException;
 
@@ -21,7 +22,16 @@ public class M1AddGameMenu extends BorderPane {
     private final TextArea review = new TextArea();
     private final TextArea notes = new TextArea();
 
+    // CONSTRUCTOR FOR ADDING GAME
+
     public M1AddGameMenu(GameController controller, UiCode uiCode) {
+        this(controller, uiCode, null);
+    }
+
+    // CONSTRUCTOR FOR EDITING GAME
+
+    public M1AddGameMenu(GameController controller, UiCode uiCode,
+            GameCard gameCard) {
         setBackground(new javafx.scene.layout.Background(
                 new BackgroundFill(Color.WHITE,
                         CornerRadii.EMPTY, Insets.EMPTY)));
@@ -144,7 +154,49 @@ public class M1AddGameMenu extends BorderPane {
         save.setFont(Font.font("Segoe Print", 24));
         save.setCursor(javafx.scene.Cursor.HAND);
 
-        save.setOnAction(e -> saveGame(controller, uiCode));
+        // CHECKING IF WE ARE ADDING OR EDITING A GAME
+
+        if (gameCard == null) {
+            // ADDING NEW GAME
+
+            save.setOnAction(e -> saveGame(controller, uiCode));
+        } else {
+            // EDITING EXISTING GAME
+
+            heading.setText("EDIT GAME");
+
+            save.setText("SAVE CHANGES");
+
+            // TEMPORARILY DISABLE SAVING
+
+            save.setOnAction(e -> editGame(controller, uiCode, gameCard));
+
+            // LOADING GAME INFORMATION
+
+            title.setText(gameCard.getGame().getTitle());
+
+            releaseDate.setValue(gameCard.getGame().getReleaseDate());
+
+            genre.setText(gameCard.getGame().getGenre());
+
+            playedDate.setValue(gameCard.getPlayedDate());
+
+            review.setText(gameCard.getReview());
+
+            notes.setText(gameCard.getNotes());
+
+            // CHECKING IF GAME HAS A RATING
+
+            if (gameCard.getRating() != null) {
+                rating.setText(gameCard.getRating().toString());
+            }
+
+            // GAME COPIES WILL BE MANAGED SEPARATELY
+
+            console.setDisable(true);
+
+            copyType.setDisable(true);
+        }
 
         // MAIN LAYOUT
 
@@ -282,6 +334,87 @@ public class M1AddGameMenu extends BorderPane {
         // Return to the library
 
         uiCode.updateMenu(0);
+    }
+    // EDITING EXISTING GAME
+
+    private void editGame(GameController controller, UiCode uiCode,
+            GameCard gameCard) {
+        // CHECKING REQUIRED FIELDS
+
+        if (title.getText().isBlank() || genre.getText().isBlank()
+                || releaseDate.getValue() == null) {
+            showError("Enter title, genre and release date!");
+            return;
+        }
+
+        // CHECKING RATING
+
+        Double gameRating = null;
+
+        if (!rating.getText().isBlank()) {
+            try {
+                gameRating = Double.parseDouble(
+                        rating.getText().trim().replace(',', '.'));
+
+                if (!Double.isFinite(gameRating)
+                        || gameRating < 0 || gameRating > 10) {
+                    showError("Rating must be between 0 and 10!");
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                showError("Invalid rating!");
+                return;
+            }
+        }
+
+        // SEARCHING FOR THE SELECTED GAME
+
+        for (int i = 0; i < controller.getNumberOfGames(); i++) {
+            if (controller.getGameCard(i) == gameCard) {
+                // EDITING GAME INFORMATION
+
+                boolean success = controller.editGame(
+                        i,
+                        title.getText(),
+                        releaseDate.getValue(),
+                        genre.getText());
+
+                if (!success) {
+                    showError("Game already exists or data is invalid!");
+                    return;
+                }
+
+                // EDITING REVIEW, NOTES AND PLAYED DATE
+
+                controller.setGameReview(i, review.getText());
+
+                controller.setGameNotes(i, notes.getText());
+
+                controller.setGamePlayedDate(i, playedDate.getValue());
+
+                // EDITING RATING
+
+                if (gameRating != null) {
+                    controller.setGameRating(i, gameRating);
+                }
+
+                // SAVING CHANGES
+
+                try {
+                    controller.save();
+
+                    showSuccess("Game successfully edited!");
+
+                    uiCode.updateMenu(0);
+                } catch (IOException e) {
+                    showError("Could not save changes!");
+                }
+
+                return;
+            }
+        }
+
+        showError("Game not found!");
     }
 
     // ERROR MESSAGE

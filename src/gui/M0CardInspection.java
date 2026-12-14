@@ -44,7 +44,7 @@ public class M0CardInspection extends StackPane {
             "-fx-font-size: 16px;";
 
     public M0CardInspection(GameCard gameCard, String username,
-            Runnable onBack, Runnable onDelete) {
+            Runnable onBack, Runnable onDelete, Runnable onEdit) {
         setPadding(new Insets(30, 100, 30, 100));
 
         VBox content = new VBox(20);
@@ -145,7 +145,7 @@ public class M0CardInspection extends StackPane {
         GridPane.setValignment(profile, VPos.CENTER);
         GridPane.setFillWidth(profile, false);
 
-        VBox infoBox = buildInfoBox(gameCard, onDelete);
+        VBox infoBox = buildInfoBox(gameCard, onDelete, onEdit);
         HBox.setHgrow(infoBox, Priority.ALWAYS);
 
         VBox notesBox = buildNotesBox(gameCard);
@@ -158,7 +158,8 @@ public class M0CardInspection extends StackPane {
         getChildren().add(content);
     }
 
-    private VBox buildInfoBox(GameCard gameCard, Runnable onDelete) {
+    private VBox buildInfoBox(GameCard gameCard, Runnable onDelete,
+            Runnable onEdit) {
         Label heading = new Label("Details");
         heading.setStyle(HEADING_STYLE);
 
@@ -212,7 +213,25 @@ public class M0CardInspection extends StackPane {
         HBox buttonBox = new HBox(15);
         buttonBox.setAlignment(Pos.CENTER_RIGHT);
 
-        buttonBox.getChildren().add(deleteButton);
+        // EDIT GAME BUTTON
+
+        Button editButton = new Button("Edit Game");
+
+        editButton.setStyle(
+                "-fx-background-color: #2563a6;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 16px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 10;" +
+                        "-fx-padding: 10 20;");
+
+        editButton.setCursor(javafx.scene.Cursor.HAND);
+
+        editButton.setOnAction(e -> onEdit.run());
+
+        // ADDING BUTTONS
+
+        buttonBox.getChildren().addAll(editButton, deleteButton);
 
         infoBox.getChildren().addAll(spacer, buttonBox);
 
@@ -339,4 +358,5 @@ public class M0CardInspection extends StackPane {
     private static String orDefault(String value, String fallback) {
         return value == null || value.isBlank() ? fallback : value;
     }
+
 }
