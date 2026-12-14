@@ -1,216 +1,59 @@
 package gamecollection.controller;
 
 import gamecollection.*;
-import java.time.LocalDate;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class GameController {
-    private GameModelManager manager;
-    private Collector currentCollector;
+    private final CollectorController collectors;
+    private final LibraryController library;
 
     public GameController(GameModelManager manager, Collector currentCollector) {
-        this.manager = manager;
-        this.currentCollector = currentCollector;
+        collectors = new CollectorController(manager, currentCollector);
+        library = new LibraryController(collectors);
     }
 
+    // CHECK GAME INFORMATION
+
+    private boolean validGame(String title, LocalDate releaseDate, String genre) {
+        return title != null && !title.isBlank()
+                && releaseDate != null && genre != null && !genre.isBlank();
+    }
+
+    // ADDING GAME
+
     public boolean addGame(String title, LocalDate releaseDate, String genre) {
-        if (currentCollector == null || title == null || title.isBlank()
-                || releaseDate == null || genre == null || genre.isBlank()) {
+        Collector collector = getCurrentCollector();
+
+        if (collector == null || !validGame(title, releaseDate, genre)) {
             return false;
         }
+
+        // CHECKING FOR DUPLICATE TITLE
 
         if (findGameCard(title.trim()) != null) {
             return false;
         }
 
         Game game = new Game(title.trim(), releaseDate, genre.trim());
+
         GameCard card = new GameCard(game);
 
-        currentCollector.getLibrary().addGameCard(card);
+        collector.getLibrary().addGameCard(card);
 
         return true;
-    }
-
-    public void removeGame(int index) {
-        currentCollector.getLibrary().removeGameCard(index);
-    }
-
-    public int getNumberOfGames() {
-        return currentCollector.getLibrary().getNumberOfCards();
-    }
-
-    public GameCard getGameCard(int index) {
-        return currentCollector.getLibrary().getGameCard(index);
-    }
-
-    public void selectCollector(int index) {
-        Collector collector = manager.getCollector(index);
-
-        if (collector != null) {
-            currentCollector = collector;
-        }
-    }
-
-    public Collector getCurrentCollector() {
-        return currentCollector;
-    }
-
-    public void save() throws IOException {
-        manager.save();
-    }
-
-    // SETTING RATING, REVIEW, NOTES AND PLAYED DATE
-
-    public void setGameRating(int index, double rating) {
-        GameCard card = getGameCard(index);
-
-        if (card != null) {
-            card.setRating(rating);
-        }
-    }
-
-    public void setGameReview(int index, String review) {
-        GameCard card = getGameCard(index);
-
-        if (card != null) {
-            card.setReview(review);
-        }
-    }
-
-    public void setGameNotes(int index, String notes) {
-        GameCard card = getGameCard(index);
-
-        if (card != null) {
-            card.setNotes(notes);
-        }
-    }
-
-    public void setGamePlayedDate(int index, LocalDate playedDate) {
-        GameCard card = getGameCard(index);
-
-        if (card != null) {
-            card.setPlayedDate(playedDate);
-        }
-    }
-
-    // COLLECTORS !!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-    public boolean addCollector(int id, String username) {
-        if (id <= 0 || username == null || username.isBlank()) {
-            return false;
-        }
-
-        // CHECKING FOR DUPLICATE ID
-
-        for (int i = 0; i < manager.getNumberOfCollectors(); i++) {
-            Collector collector = manager.getCollector(i);
-
-            if (collector.getId() == id) {
-                return false;
-            }
-        }
-
-        Collector collector = new Collector(id, username.trim());
-        manager.addCollector(collector);
-
-        return true;
-    }
-
-    public int getNumberOfCollectors() {
-        return manager.getNumberOfCollectors();
-    }
-
-    public Collector getCollector(int index) {
-        return manager.getCollector(index);
-    }
-
-    public boolean changeUsername(String username) {
-        if (currentCollector == null || username == null || username.isBlank()) {
-            return false;
-        }
-
-        currentCollector.setUsername(username.trim());
-        return true;
-
-    }
-
-    // SEARCHING GAME BY TITLE
-
-    public GameCard findGameCard(String title) {
-        return currentCollector.getLibrary().findGameCard(title);
-    }
-
-    // ADDING AND REMOVING GAME COPIES
-
-    public void addGameCopy(int index, String console, String copyType) {
-        GameCard card = getGameCard(index);
-
-        if (card != null) {
-            GameCopy copy = new GameCopy(console, copyType);
-            card.addCopy(copy);
-        }
-    }
-
-    public void removeGameCopy(int gameIndex, int copyIndex) {
-        GameCard card = getGameCard(gameIndex);
-
-        if (card != null) {
-            card.removeCopy(copyIndex);
-        }
-    }
-
-    // SORTING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-    // SORTING BY TITLE
-
-    public void sortByTitle() {
-        currentCollector.getLibrary().sortByTitle();
-    }
-
-    // SORTING BY RELEASE DATE
-
-    public void sortByReleaseDate() {
-        currentCollector.getLibrary().sortByReleaseDate();
-    }
-
-    // SORTING BY GENRE
-
-    public void sortByGenre() {
-        currentCollector.getLibrary().sortByGenre();
-    }
-
-    // FILTERING !!! NOT SORTING !!!
-
-    // FILTERING BY CONSOLE
-
-    public ArrayList<GameCard> filterByConsole(String console) {
-        return currentCollector.getLibrary().filterByConsole(console);
-    }
-
-    // FILTERING BY GENRE
-
-    public ArrayList<GameCard> findGamesByGenre(String genre) {
-        return currentCollector.getLibrary().findGamesByGenre(genre);
-    }
-
-    // TOP 10 GAMES
-
-    public ArrayList<GameCard> getTop10Games() {
-        return currentCollector.getLibrary().getTop10Games();
     }
 
     // EDITING GAME INFORMATION
 
-    public boolean editGame(int index, String title, LocalDate releaseDate, String genre) {
+    public boolean editGame(int index, String title,
+            LocalDate releaseDate, String genre) {
         GameCard card = getGameCard(index);
 
-        if (card == null || title == null || title.isBlank()
-                || releaseDate == null || genre == null || genre.isBlank()) {
+        if (card == null || !validGame(title, releaseDate, genre)) {
             return false;
         }
-
-        // .TRIM - REMOVING SPACES IN THE START AND IN THE END
 
         GameCard existingCard = findGameCard(title.trim());
 
@@ -227,86 +70,174 @@ public class GameController {
         return true;
     }
 
-    // COMPARING COLLECTIONS !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    // REMOVING GAME
 
-    // CHECKING WHICH GAMES BOTH COLLECTORS HAVE
+    public void removeGame(int index) {
+        Collector collector = getCurrentCollector();
 
-    public ArrayList<GameCard> getCommonGames(int collectorIndex) {
-        ArrayList<GameCard> commonGames = new ArrayList<>();
-
-        Collector otherCollector = manager.getCollector(collectorIndex);
-
-        if (otherCollector == null || currentCollector == null) {
-            return commonGames;
+        if (collector != null) {
+            collector.getLibrary().removeGameCard(index);
         }
-
-        GameLibrary myLibrary = currentCollector.getLibrary();
-        GameLibrary otherLibrary = otherCollector.getLibrary();
-
-        for (int i = 0; i < myLibrary.getNumberOfCards(); i++) {
-            GameCard card = myLibrary.getGameCard(i);
-
-            String title = card.getGame().getTitle();
-
-            if (otherLibrary.findGameCard(title) != null) {
-                commonGames.add(card);
-            }
-        }
-
-        return commonGames;
     }
 
-    // CHECKING WHICH GAMES ONLY CURRENT COLLECTOR HAS
+    // GET NUMBER OF GAMES
 
-    public ArrayList<GameCard> getUniqueGames(int collectorIndex) {
-        ArrayList<GameCard> uniqueGames = new ArrayList<>();
+    public int getNumberOfGames() {
+        Collector collector = getCurrentCollector();
 
-        Collector otherCollector = manager.getCollector(collectorIndex);
-
-        if (otherCollector == null || currentCollector == null) {
-            return uniqueGames;
+        if (collector == null) {
+            return 0;
         }
 
-        GameLibrary myLibrary = currentCollector.getLibrary();
-        GameLibrary otherLibrary = otherCollector.getLibrary();
-
-        for (int i = 0; i < myLibrary.getNumberOfCards(); i++) {
-            GameCard card = myLibrary.getGameCard(i);
-
-            String title = card.getGame().getTitle();
-
-            if (otherLibrary.findGameCard(title) == null) {
-                uniqueGames.add(card);
-            }
-        }
-
-        return uniqueGames;
+        return collector.getLibrary().getNumberOfCards();
     }
 
-    // CHECKING WHICH GAMES CURRENT COLLECTOR DOES NOT HAVE
+    // GET GAME CARD BY INDEX
 
-    public ArrayList<GameCard> getMissingGames(int collectorIndex) {
-        ArrayList<GameCard> missingGames = new ArrayList<>();
+    public GameCard getGameCard(int index) {
+        Collector collector = getCurrentCollector();
 
-        Collector otherCollector = manager.getCollector(collectorIndex);
-
-        if (otherCollector == null || currentCollector == null) {
-            return missingGames;
+        if (collector == null) {
+            return null;
         }
 
-        GameLibrary myLibrary = currentCollector.getLibrary();
-        GameLibrary otherLibrary = otherCollector.getLibrary();
+        return collector.getLibrary().getGameCard(index);
+    }
 
-        for (int i = 0; i < otherLibrary.getNumberOfCards(); i++) {
-            GameCard card = otherLibrary.getGameCard(i);
+    // SETTING GAME RATING
 
-            String title = card.getGame().getTitle();
+    public void setGameRating(int index, double rating) {
+        GameCard card = getGameCard(index);
 
-            if (myLibrary.findGameCard(title) == null) {
-                missingGames.add(card);
-            }
+        if (card != null) {
+            card.setRating(rating);
         }
+    }
 
-        return missingGames;
+    // SETTING GAME REVIEW
+
+    public void setGameReview(int index, String review) {
+        GameCard card = getGameCard(index);
+
+        if (card != null) {
+            card.setReview(review);
+        }
+    }
+
+    // SETTING GAME NOTES
+
+    public void setGameNotes(int index, String notes) {
+        GameCard card = getGameCard(index);
+
+        if (card != null) {
+            card.setNotes(notes);
+        }
+    }
+
+    // SETTING GAME PLAYED DATE
+
+    public void setGamePlayedDate(int index, LocalDate playedDate) {
+        GameCard card = getGameCard(index);
+
+        if (card != null) {
+            card.setPlayedDate(playedDate);
+        }
+    }
+
+    // ADDING GAME COPY
+
+    public void addGameCopy(int index, String console, String copyType) {
+        GameCard card = getGameCard(index);
+
+        if (card != null && console != null && !console.isBlank()
+                && copyType != null && !copyType.isBlank()) {
+            GameCopy copy = new GameCopy(console.trim(), copyType.trim());
+
+            card.addCopy(copy);
+        }
+    }
+
+    // REMOVING GAME COPY
+
+    public void removeGameCopy(int gameIndex, int copyIndex) {
+        GameCard card = getGameCard(gameIndex);
+
+        if (card != null) {
+            card.removeCopy(copyIndex);
+        }
+    }
+
+    // COLLECTOR CONTROLLER
+
+    public Collector getCurrentCollector() {
+        return collectors.getCurrentCollector();
+    }
+
+    public void selectCollector(int index) {
+        collectors.selectCollector(index);
+    }
+
+    public boolean addCollector(int id, String username) {
+        return collectors.addCollector(id, username);
+    }
+
+    public Collector getCollector(int index) {
+        return collectors.getCollector(index);
+    }
+
+    public int getNumberOfCollectors() {
+        return collectors.getNumberOfCollectors();
+    }
+
+    public boolean changeUsername(String username) {
+        return collectors.changeUsername(username);
+    }
+
+    public void save() throws IOException {
+        collectors.save();
+    }
+
+    // LIBRARY CONTROLLER
+
+    public GameCard findGameCard(String title) {
+        return library.findGameCard(title);
+    }
+
+    public void sortByTitle() {
+        library.sortByTitle();
+    }
+
+    public void sortByReleaseDate() {
+        library.sortByReleaseDate();
+    }
+
+    public void sortByGenre() {
+        library.sortByGenre();
+    }
+
+    public ArrayList<GameCard> filterByConsole(String console) {
+        return library.filterByConsole(console);
+    }
+
+    public ArrayList<GameCard> findGamesByGenre(String genre) {
+        return library.findGamesByGenre(genre);
+    }
+
+    public ArrayList<GameCard> getTop10Games() {
+        return library.getTop10Games();
+    }
+
+    // COMPARING COLLECTIONS
+
+    public ArrayList<GameCard> getCommonGames(int index) {
+        return library.getCommonGames(index);
+    }
+
+    public ArrayList<GameCard> getUniqueGames(int index) {
+        return library.getUniqueGames(index);
+    }
+
+    public ArrayList<GameCard> getMissingGames(int index) {
+        return library.getMissingGames(index);
     }
 }
