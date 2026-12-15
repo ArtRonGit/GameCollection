@@ -8,10 +8,21 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import gamecollection.GameCard;
+import javafx.stage.FileChooser;
 
+import java.io.File;
 import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 public class M1AddGameMenu extends BorderPane {
+    private static final String ADD_PICTURE_IMAGE = "file:src/images/application/addpicture.png";
+    private static final String GAME_IMAGES_PREFIX = "file:src/images/game/";
+    private static final Path GAME_IMAGES_DIR = Paths.get("src", "images", "game");
+
     private final TextField title = new TextField();
     private final DatePicker releaseDate = new DatePicker();
     private final TextField genre = new TextField();
@@ -21,6 +32,9 @@ public class M1AddGameMenu extends BorderPane {
     private final TextField rating = new TextField();
     private final TextArea review = new TextArea();
     private final TextArea notes = new TextArea();
+
+    private final CustomImageScalingButton pictureButton;
+    private String picturePath;
 
     // CONSTRUCTOR FOR ADDING GAME
 
@@ -36,19 +50,16 @@ public class M1AddGameMenu extends BorderPane {
                 new BackgroundFill(Color.WHITE,
                         CornerRadii.EMPTY, Insets.EMPTY)));
 
-        setPadding(new Insets(30));
+        setPadding(new Insets(30, 30, 30, 150));
 
         // NAVIGATION
 
         Label heading = createLabel("+ ADD", 32);
 
-        Button back = new Button("< Library");
-        back.setOnAction(e -> uiCode.updateMenu(0));
-
         String username = controller != null &&
                 controller.getCurrentCollector() != null
                         ? controller.getCurrentCollector().getUsername()
-                        : "Guest";
+                        : "NO PROFILE SELECTED";
 
         Label profile = createLabel("Profile: " + username, 22);
 
@@ -56,7 +67,7 @@ public class M1AddGameMenu extends BorderPane {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         HBox navigation = new HBox(
-                20, heading, back, spacer, profile);
+                20, heading, spacer, profile);
 
         navigation.setAlignment(Pos.CENTER_LEFT);
 
@@ -64,12 +75,9 @@ public class M1AddGameMenu extends BorderPane {
 
         // PICTURE
 
-        SketchGameView.Paper picture = new SketchGameView.Paper();
-
-        picture.setPrefSize(180, 160);
-
-        picture.getChildren().add(
-                createLabel("PICTURE", 24));
+        pictureButton = new CustomImageScalingButton(
+                ADD_PICTURE_IMAGE, 180, 160, 0, 0, 180, 160,
+                () -> choosePicture());
 
         // GAME TITLE
 
@@ -82,7 +90,7 @@ public class M1AddGameMenu extends BorderPane {
 
         HBox.setHgrow(titleBox, Priority.ALWAYS);
 
-        HBox header = new HBox(20, picture, titleBox);
+        HBox header = new HBox(20, pictureButton, titleBox);
 
         // GAME INFORMATION
 
@@ -185,6 +193,11 @@ public class M1AddGameMenu extends BorderPane {
 
             notes.setText(gameCard.getNotes());
 
+            if (gameCard.getImagePath() != null) {
+                picturePath = gameCard.getImagePath();
+                pictureButton.setImage(picturePath);
+            }
+
             // CHECKING IF GAME HAS A RATING
 
             if (gameCard.getRating() != null) {
@@ -222,6 +235,89 @@ public class M1AddGameMenu extends BorderPane {
         label.setTextFill(Color.BLACK);
 
         return label;
+    }
+
+    // PICK GAME PICTURE
+
+    private void choosePicture() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Choose game picture");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                "Images", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"));
+
+        File file = chooser.showOpenDialog(getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+
+        picturePath = file.toURI().toString();
+        pictureButton.setImage(picturePath);
+    }
+
+    // COPY PICTURE INTO images/game
+
+    private String copyPictureToGameImages(String titleText) throws IOException {
+        if (picturePath == null || picturePath.isBlank()) {
+            return null;
+        }
+
+        // Already stored in images/game (edit mode, picture unchanged)
+        if (picturePath.startsWith(GAME_IMAGES_PREFIX)) {
+            return picturePath;
+        }
+
+        File source = new File(URI.create(picturePath));
+
+        String sourceName = source.getName();
+        int dot = sourceName.lastIndexOf('.');
+        String extension = dot >= 0
+                ? sourceName.substring(dot).toLowerCase()
+                : ".png";
+
+        String fileName = buildImageFileName(titleText, extension);
+        Path target = GAME_IMAGES_DIR.resolve(fileName);
+
+        // Re-picking the already stored file: no copy needed
+        if (source.toPath().toAbsolutePath().normalize()
+                .equals(target.toAbsolutePath().normalize())) {
+            return GAME_IMAGES_PREFIX + fileName;
+        }
+
+        Files.createDirectories(GAME_IMAGES_DIR);
+        Files.copy(source.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
+
+        return GAME_IMAGES_PREFIX + fileName;
+    }
+
+    private static String buildImageFileName(String titleText, String extension) {
+        String base = titleText == null ? "" : titleText.trim();
+
+        base = base.replaceAll("[\\\\/:*?\"<>|\\s]+", "_")
+                .replaceAll("_+", "_")
+                .replaceAll("^_+|_+$", "")
+                .replaceAll("\\.+$", "");
+
+        if (base.isBlank()) {
+            base = "game";
+        }
+
+        return base + extension;
+    }
+
+    // DELETE OLD STORED PICTURE
+
+    private static void deleteStoredImage(String imagePath) {
+        if (imagePath == null || !imagePath.startsWith(GAME_IMAGES_PREFIX)) {
+            return;
+        }
+
+        String fileName = imagePath.substring(GAME_IMAGES_PREFIX.length());
+
+        try {
+            Files.deleteIfExists(GAME_IMAGES_DIR.resolve(fileName));
+        } catch (IOException ignored) {
+            // Could not remove the old file; the game still saves correctly.
+        }
     }
 
     // SAVE GAME
@@ -283,6 +379,19 @@ public class M1AddGameMenu extends BorderPane {
 
         int index = controller.getNumberOfGames() - 1;
 
+        // Copy picture into images/game
+
+        String storedImagePath;
+
+        try {
+            storedImagePath = copyPictureToGameImages(title.getText());
+        } catch (IOException e) {
+            controller.removeGame(index);
+
+            showError("Could not save picture: " + e.getMessage());
+            return;
+        }
+
         // Set review
 
         controller.setGameReview(
@@ -292,6 +401,12 @@ public class M1AddGameMenu extends BorderPane {
 
         controller.setGameNotes(
                 index, notes.getText());
+
+        // Set image
+
+        if (storedImagePath != null) {
+            controller.setGameImage(index, storedImagePath);
+        }
 
         // Set played date
 
@@ -371,6 +486,8 @@ public class M1AddGameMenu extends BorderPane {
 
         for (int i = 0; i < controller.getNumberOfGames(); i++) {
             if (controller.getGameCard(i) == gameCard) {
+                String oldImagePath = gameCard.getImagePath();
+
                 // EDITING GAME INFORMATION
 
                 boolean success = controller.editGame(
@@ -384,11 +501,24 @@ public class M1AddGameMenu extends BorderPane {
                     return;
                 }
 
+                // Copy picture into images/game
+
+                String newImagePath;
+
+                try {
+                    newImagePath = copyPictureToGameImages(title.getText());
+                } catch (IOException e) {
+                    showError("Could not save picture: " + e.getMessage());
+                    return;
+                }
+
                 // EDITING REVIEW, NOTES AND PLAYED DATE
 
                 controller.setGameReview(i, review.getText());
 
                 controller.setGameNotes(i, notes.getText());
+
+                controller.setGameImage(i, newImagePath);
 
                 controller.setGamePlayedDate(i, playedDate.getValue());
 
@@ -403,10 +533,18 @@ public class M1AddGameMenu extends BorderPane {
                 try {
                     controller.save();
 
+                    // CLEAN UP THE OLD PICTURE
+
+                    if (oldImagePath != null && !oldImagePath.equals(newImagePath)) {
+                        deleteStoredImage(oldImagePath);
+                    }
+
                     showSuccess("Game successfully edited!");
 
                     uiCode.updateMenu(0);
                 } catch (IOException e) {
+                    controller.setGameImage(i, oldImagePath);
+
                     showError("Could not save changes!");
                 }
 

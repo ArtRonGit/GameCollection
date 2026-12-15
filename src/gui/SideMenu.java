@@ -22,11 +22,10 @@ public class SideMenu extends HBox
         // VBox containing buttons
         VBox side_menu_buttons = new VBox(25);
         side_menu_buttons.setAlignment(Pos.CENTER_LEFT);
-        this.setMaxWidth(300);
         this.setPickOnBounds(false);
 
         CustomImageScalingButton button1 = new CustomImageScalingButton(
-                "images/librarymenu.png", 200, 200, 100, 0, 200, 200,
+                "file:src/images/application/librarymenu.png", 200, 200, 100, 0, 200, 200,
                 () -> {
                     menuState = 0;
                     uiCode.updateMenu(menuState);
@@ -34,7 +33,7 @@ public class SideMenu extends HBox
                 });
 
         CustomImageScalingButton button2 = new CustomImageScalingButton(
-                "images/addgame.png", 200, 200, 100, 0, 200, 200,
+                "file:src/images/application/addgame.png", 200, 200, 100, 0, 200, 200,
                 () -> {
                     menuState = 1;
                     uiCode.updateMenu(menuState);
@@ -42,7 +41,7 @@ public class SideMenu extends HBox
                 });
 
         CustomImageScalingButton button3 = new CustomImageScalingButton(
-                "images/profile.png", 200, 200, 100, 0, 200, 200,
+                "file:src/images/application/profile.png", 200, 200, 100, 0, 200, 200,
                 () -> {
                     menuState = 2;
                     uiCode.updateMenu(menuState);
@@ -50,8 +49,12 @@ public class SideMenu extends HBox
                 });
 
         CustomImageScalingButton button4 = new CustomImageScalingButton(
-                "", 200, 200, 100, 0, 200, 200,
-                () -> uiCode.exportToJson());
+                "file:src/images/application/export.png", 200, 200, 100, 0, 200, 200,
+                () -> {
+                    menuState = 3;
+                    uiCode.updateMenu(menuState);
+                    System.out.println("Menu state: " + menuState);
+                });
 
         side_menu_buttons.getChildren().addAll(
                 button1, button2, button3, button4
@@ -64,10 +67,10 @@ public class SideMenu extends HBox
         // Toggle button
         CustomImageScalingButton MenuOpenButton =
                 new CustomImageScalingButton(
-                        "file:src/images/buttonOnTheSide.png",
+                        "file:src/images/application/buttonOnTheSide.png",
                         100, 100,
                         0, 0,
-                        125, 1000,
+                        150, 1080,
                         () ->
                                 {
                                     if (menuopened)

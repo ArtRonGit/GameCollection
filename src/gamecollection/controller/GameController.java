@@ -175,6 +175,16 @@ public class GameController {
         }
     }
 
+    // SETTING GAME IMAGE
+
+    public void setGameImage(int index, String imagePath) {
+        GameCard card = getGameCard(index);
+
+        if (card != null) {
+            card.setImagePath(imagePath);
+        }
+    }
+
     // ADDING GAME COPY
 
     public void addGameCopy(int index, String console, String copyType) {

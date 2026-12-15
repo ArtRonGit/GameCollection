@@ -23,8 +23,8 @@ public class M0GameCard extends StackPane
     private static final double BOX_ART_X = 40;
     private static final double BOX_ART_Y = 40;
 
-    private static final String DEFAULT_OUTER_CARD = "file:src/images/gamecardouter.png";
-    private static final String DEFAULT_BOX_ART = "file:src/images/missing.png";
+    private static final String DEFAULT_OUTER_CARD = "file:src/images/application/gamecardouter.png";
+    private static final String DEFAULT_BOX_ART = "file:src/images/application/missing.png";
 
     private final GameCard gameCard;
 
@@ -195,12 +195,21 @@ public class M0GameCard extends StackPane
 
     private static Image loadImage(String preferred, String fallback)
     {
-        String path = (preferred == null || preferred.isEmpty()) ? fallback : preferred;
-        Image image = new Image(path);
-        if (image.isError() && !path.equals(fallback))
+        String path = (preferred == null || preferred.isBlank()) ? fallback : preferred;
+
+        try
         {
-            image = new Image(fallback);
+            Image image = new Image(path);
+            if (!image.isError())
+            {
+                return image;
+            }
         }
-        return image;
+        catch (IllegalArgumentException ignored)
+        {
+            // Malformed URL: fall back to the placeholder below
+        }
+
+        return new Image(fallback);
     }
 }

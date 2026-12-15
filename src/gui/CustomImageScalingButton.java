@@ -2,12 +2,16 @@ package gui;
 
 import javafx.scene.layout.Background;
 import javafx.scene.control.Button;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 
 public class CustomImageScalingButton extends StackPane
 {
+  private static final String FALLBACK_IMAGE = "file:src/images/application/missing.png";
+
   private boolean showButtonOutline = false;
+  private final ImageView imageView;
 
   public CustomImageScalingButton(String imagePath,
       double buttonwidth, double buttonheight,
@@ -15,17 +19,8 @@ public class CustomImageScalingButton extends StackPane
       double imagewidth, double imageheight,
       Runnable action)
   {
-// This is to check if the picture is asigned, cause it was crashing without. assigns a missing picture.
-    ImageView imageView;
-
-    if (imagePath == null || imagePath.isEmpty())
-    {
-      imageView = new ImageView("file:src/images/missing.png");
-    }
-    else
-    {
-      imageView = new ImageView(imagePath);
-    }
+    // This is to check if the picture is asigned, cause it was crashing without. assigns a missing picture.
+    imageView = new ImageView(resolveImage(imagePath));
 
     // Image dimensions
     imageView.setFitWidth(imagewidth);
@@ -94,5 +89,18 @@ public class CustomImageScalingButton extends StackPane
     setPrefSize(imagewidth, imageheight);
     setMinSize(imagewidth, imageheight);
     setMaxSize(imagewidth, imageheight);
+  }
+
+  // Swap the displayed picture without changing the button itself
+  public void setImage(String imagePath)
+  {
+    imageView.setImage(new Image(resolveImage(imagePath)));
+  }
+
+  private static String resolveImage(String imagePath)
+  {
+    return (imagePath == null || imagePath.isEmpty())
+        ? FALLBACK_IMAGE
+        : imagePath;
   }
 }

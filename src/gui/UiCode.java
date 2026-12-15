@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.io.IOException;
 
 public class UiCode extends Application {
-    private static final String DATA_FILE = "controllerTest.dat";
+    private static final String DATA_FILE = "gamesinfo.dat";
     private static final String DEFAULT_COLLECTOR = "Artur";
 
     private Scene scene;
@@ -97,13 +97,6 @@ public class UiCode extends Application {
     }
 
     public void updateMenu(int menuState) {
-        if (scene != null) {
-            StackPane root = (StackPane) scene.getRoot();
-
-            root.getChildren().removeIf(
-                    node -> node instanceof M1AddGameMenu);
-        }
-
         middlebox.getChildren().clear();
 
         switch (menuState) {
@@ -119,9 +112,9 @@ public class UiCode extends Application {
             case 1: {
                 M1AddGameMenu addGameMenu = new M1AddGameMenu(controller, this);
 
-                StackPane root = (StackPane) scene.getRoot();
+                HBox.setHgrow(addGameMenu, Priority.ALWAYS);
 
-                root.getChildren().add(addGameMenu);
+                middlebox.getChildren().add(addGameMenu);
                 break;
             }
 
@@ -130,6 +123,14 @@ public class UiCode extends Application {
 
                 HBox.setHgrow(profileMenu, Priority.ALWAYS);
                 middlebox.getChildren().add(profileMenu);
+                break;
+            }
+
+            case 3: {
+                M3JsonMenu jsonMenu = new M3JsonMenu(this);
+
+                HBox.setHgrow(jsonMenu, Priority.ALWAYS);
+                middlebox.getChildren().add(jsonMenu);
                 break;
             }
         }
@@ -163,12 +164,14 @@ public class UiCode extends Application {
     // OPEN EDIT GAME MENU
 
     private void showEditGame(GameCard gameCard) {
-        StackPane root = (StackPane) scene.getRoot();
-
         M1AddGameMenu editMenu = new M1AddGameMenu(
                 controller, this, gameCard);
 
-        root.getChildren().add(editMenu);
+        middlebox.getChildren().clear();
+
+        HBox.setHgrow(editMenu, Priority.ALWAYS);
+
+        middlebox.getChildren().add(editMenu);
     }
 
     // ADDING NEW GAME COPY
@@ -360,5 +363,10 @@ public class UiCode extends Application {
     // Called by the side menu's export button
     public void exportToJson() {
         JsonExporter.export(controller, scene.getWindow());
+    }
+
+    // Called by the JSON menu's website button
+    public void openWebsite(String url) {
+        getHostServices().showDocument(url);
     }
 }

@@ -24,7 +24,7 @@ import javafx.scene.layout.Region;
 import java.time.LocalDate;
 
 public class M0CardInspection extends StackPane {
-    private static final String BOX_ART = "file:src/images/missing.png";
+    private static final String BOX_ART = "file:src/images/application/missing.png";
 
     private static final String PANEL_STYLE = "-fx-background-color: #f7f7f7;" +
             "-fx-background-radius: 16;" +
@@ -67,7 +67,7 @@ public class M0CardInspection extends StackPane {
             }
         });
 
-        ImageView boxArt = new ImageView(new Image(BOX_ART));
+        ImageView boxArt = new ImageView(loadBoxArt(gameCard));
         boxArt.setPreserveRatio(true);
 
         StackPane picturePanel = new StackPane(boxArt);
@@ -157,6 +157,22 @@ public class M0CardInspection extends StackPane {
 
         content.getChildren().addAll(topRow, detailsRow);
         getChildren().add(content);
+    }
+
+    private static Image loadBoxArt(GameCard gameCard) {
+        String path = gameCard != null ? gameCard.getImagePath() : null;
+
+        if (path != null && !path.isBlank()) {
+            try {
+                Image image = new Image(path);
+                if (!image.isError()) {
+                    return image;
+                }
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+
+        return new Image(BOX_ART);
     }
 
     private VBox buildInfoBox(GameCard gameCard, Runnable onDelete,

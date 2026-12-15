@@ -258,7 +258,7 @@ public class M0LibraryMenu extends VBox {
 
                 M0GameCard card = new M0GameCard(
                         model,
-                        "file:src/images/missing.png");
+                        model.getImagePath());
 
                 // OPENING SELECTED GAME CARD
 

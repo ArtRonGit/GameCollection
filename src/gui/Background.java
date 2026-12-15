@@ -9,10 +9,7 @@ import javafx.util.Duration;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
-import javafx.scene.effect.ColorInput;
-import javafx.scene.paint.Color;
-
-import javax.swing.*;
+import javafx.scene.effect.GaussianBlur;
 
 public class Background extends StackPane
 {
@@ -22,16 +19,13 @@ public class Background extends StackPane
     public Background()
     {
         // Create the image
-        buttons = new ImageView(new Image("file:src/images/playstationbuttons.png"));
+        buttons = new ImageView(new Image("file:src/images/application/playstationbuttons.png"));
 
-        ImageView background = new ImageView(new Image("file:src/images/background.png"));
+        ImageView background = new ImageView(new Image("file:src/images/application/background.png"));
 
-        // Create a pink color layer
-        ColorInput pink = new ColorInput(
-                0, 0,
-                1920, 1080,
-                Color.HOTPINK
-        );
+        // Soften the background so its not as distracting
+        // Disabled: blurring the whole animated pane caused ~100% GPU usage
+        // this.setEffect(new GaussianBlur(100));
 
         buttons.setFitWidth(1000);
         buttons.setFitHeight(1000);
@@ -39,15 +33,11 @@ public class Background extends StackPane
         // Add image to the Pane
         this.getChildren().addAll(background,buttons);
 
-        // Create animation
         createAnimation();
     }
 
     private void createAnimation()
     {
-        // Start on the left
-        buttons.setTranslateX(-500);
-
         // Start with no rotation
         buttons.setRotate(0);
 
@@ -56,7 +46,7 @@ public class Background extends StackPane
                         Duration.seconds(0),
                         new KeyValue(
                                 buttons.translateXProperty(),
-                                -1000
+                                -1500
                         ),
                         new KeyValue(
                                 buttons.rotateProperty(),
@@ -68,7 +58,7 @@ public class Background extends StackPane
                         Duration.seconds(60),
                         new KeyValue(
                                 buttons.translateXProperty(),
-                                1000,
+                                1500,
                                 Interpolator.LINEAR
                         ),
                         new KeyValue(
