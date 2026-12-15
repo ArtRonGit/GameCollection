@@ -24,7 +24,7 @@ public class Background extends StackPane
         ImageView background = new ImageView(new Image("file:src/images/application/background.png"));
 
         // Soften the background so its not as distracting
-        // Disabled: blurring the whole animated pane caused ~100% GPU usage
+        // This is disabled because it was lagging my pc - 100%gpu usage
         // this.setEffect(new GaussianBlur(100));
 
         buttons.setFitWidth(1000);

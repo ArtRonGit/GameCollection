@@ -362,7 +362,7 @@ public class UiCode extends Application {
 
     // Called by the side menu's export button
     public void exportToJson() {
-        JsonExporter.export(controller, scene.getWindow());
+        JsonExporter.export(modelManager, scene.getWindow());
     }
 
     // Called by the JSON menu's website button

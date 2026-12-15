@@ -8,6 +8,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import gamecollection.GameCard;
+import gamecollection.utils.ImageConverter;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -243,15 +244,32 @@ public class M1AddGameMenu extends BorderPane {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Choose game picture");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
-                "Images", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"));
+                "Images", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp",
+                "*.webp", "*.tif", "*.tiff", "*.psd", "*.icns", "*.hdr",
+                "*.pnm", "*.tga"));
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("All files", "*.*"));
 
         File file = chooser.showOpenDialog(getScene().getWindow());
         if (file == null) {
             return;
         }
 
-        picturePath = file.toURI().toString();
-        pictureButton.setImage(picturePath);
+        Path preview = null;
+        try {
+            preview = Files.createTempFile("game-cover-", ".jpg");
+            ImageConverter.saveAsJpg(file, preview);
+            picturePath = preview.toUri().toString();
+            pictureButton.setImage(picturePath);
+        } catch (IOException e) {
+            if (preview != null) {
+                try {
+                    Files.deleteIfExists(preview);
+                } catch (IOException ignored) {
+                }
+            }
+            showError("Could not load picture: " + e.getMessage());
+        }
     }
 
     // COPY PICTURE INTO images/game
@@ -267,14 +285,11 @@ public class M1AddGameMenu extends BorderPane {
         }
 
         File source = new File(URI.create(picturePath));
+        if (!source.isFile()) {
+            throw new IOException("Selected picture could not be found");
+        }
 
-        String sourceName = source.getName();
-        int dot = sourceName.lastIndexOf('.');
-        String extension = dot >= 0
-                ? sourceName.substring(dot).toLowerCase()
-                : ".png";
-
-        String fileName = buildImageFileName(titleText, extension);
+        String fileName = buildImageFileName(titleText) + ".jpg";
         Path target = GAME_IMAGES_DIR.resolve(fileName);
 
         // Re-picking the already stored file: no copy needed
@@ -289,7 +304,7 @@ public class M1AddGameMenu extends BorderPane {
         return GAME_IMAGES_PREFIX + fileName;
     }
 
-    private static String buildImageFileName(String titleText, String extension) {
+    private static String buildImageFileName(String titleText) {
         String base = titleText == null ? "" : titleText.trim();
 
         base = base.replaceAll("[\\\\/:*?\"<>|\\s]+", "_")
@@ -301,7 +316,7 @@ public class M1AddGameMenu extends BorderPane {
             base = "game";
         }
 
-        return base + extension;
+        return base;
     }
 
     // DELETE OLD STORED PICTURE

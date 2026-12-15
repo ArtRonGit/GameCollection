@@ -1,8 +1,10 @@
 package gui;
 
+import gamecollection.Collector;
 import gamecollection.GameCard;
 import gamecollection.GameCopy;
-import gamecollection.controller.GameController;
+import gamecollection.GameLibrary;
+import gamecollection.GameModelManager;
 import javafx.scene.control.Alert;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
@@ -16,12 +18,12 @@ import java.util.List;
 
 public class JsonExporter
 {
-    // Opens a save dialog and writes the collection as JSON for json-viewer.html
-    public static void export(GameController controller, Window owner)
+    // Opens a save dialog and writes every collector's collection as JSON
+    public static void export(GameModelManager modelManager, Window owner)
     {
-        if (controller == null || controller.getCurrentCollector() == null)
+        if (modelManager == null)
         {
-            showAlert(Alert.AlertType.ERROR, "No collector selected!");
+            showAlert(Alert.AlertType.ERROR, "No data to export!");
             return;
         }
 
@@ -39,7 +41,7 @@ public class JsonExporter
 
         try
         {
-            Files.writeString(file.toPath(), buildJson(controller), StandardCharsets.UTF_8);
+            Files.writeString(file.toPath(), buildJson(modelManager), StandardCharsets.UTF_8);
             showAlert(Alert.AlertType.INFORMATION, "Exported to " + file.getName());
         }
         catch (IOException ex)
@@ -48,55 +50,92 @@ public class JsonExporter
         }
     }
 
-    private static String buildJson(GameController controller)
+    private static String buildJson(GameModelManager modelManager)
     {
-        List<String> cards = new ArrayList<>();
+        List<String> collectors = new ArrayList<>();
 
-        for (int i = 0; i < controller.getNumberOfGames(); i++)
+        for (int c = 0; c < modelManager.getNumberOfCollectors(); c++)
         {
-            GameCard card = controller.getGameCard(i);
-            if (card == null || card.getGame() == null)
+            Collector collector = modelManager.getCollector(c);
+            if (collector == null)
             {
                 continue;
             }
 
-            List<String> copies = new ArrayList<>();
-            for (int c = 0; c < card.getNumberOfCopies(); c++)
+            List<String> cards = new ArrayList<>();
+
+            GameLibrary library = collector.getLibrary();
+            if (library != null)
             {
-                GameCopy copy = card.getCopy(c);
-                if (copy == null)
+                for (int g = 0; g < library.getNumberOfCards(); g++)
                 {
-                    continue;
+                    GameCard card = library.getGameCard(g);
+                    if (card == null || card.getGame() == null)
+                    {
+                        continue;
+                    }
+                    cards.add(buildCard(card));
                 }
-                copies.add("          { \"console\": " + quote(copy.getConsole())
-                        + ", \"copyType\": " + quote(copy.getCopyType()) + " }");
             }
 
-            String rating = card.getRating() == null
-                    ? "null" : String.valueOf(card.getRating());
+            String cardsJson = cards.isEmpty()
+                    ? "[]"
+                    : "[\n" + String.join(",\n", cards) + "\n        ]";
 
-            cards.add(
-                    "      {\n" +
-                            "        \"game\": {\n" +
-                            "          \"title\": " + quote(card.getGame().getTitle()) + ",\n" +
-                            "          \"releaseDate\": " + quote(card.getGame().getReleaseDate()) + ",\n" +
-                            "          \"genre\": " + quote(card.getGame().getGenre()) + "\n" +
-                            "        },\n" +
-                            "        \"copies\": [\n" + String.join(",\n", copies) + "\n        ],\n" +
-                            "        \"rating\": " + rating + ",\n" +
-                            "        \"review\": " + quote(card.getReview()) + ",\n" +
-                            "        \"notes\": " + quote(card.getNotes()) + ",\n" +
-                            "        \"playedDate\": " + quote(card.getPlayedDate()) + "\n" +
-                            "      }");
+            collectors.add(
+                    "    {\n" +
+                            "      \"id\": " + collector.getId() + ",\n" +
+                            "      \"username\": " + quote(collector.getUsername()) + ",\n" +
+                            "      \"library\": {\n" +
+                            "        \"cards\": " + cardsJson + "\n" +
+                            "      }\n" +
+                            "    }");
         }
 
+        String collectorsJson = collectors.isEmpty()
+                ? "[]"
+                : "[\n" + String.join(",\n", collectors) + "\n  ]";
+
         return "{\n" +
-                "  \"id\": " + controller.getCurrentCollector().getId() + ",\n" +
-                "  \"username\": " + quote(controller.getCurrentCollector().getUsername()) + ",\n" +
-                "  \"library\": {\n" +
-                "    \"cards\": [\n" + String.join(",\n", cards) + "\n    ]\n" +
-                "  }\n" +
+                "  \"collectors\": " + collectorsJson + "\n" +
                 "}\n";
+    }
+
+    private static String buildCard(GameCard card)
+    {
+        List<String> copies = new ArrayList<>();
+
+        for (int c = 0; c < card.getNumberOfCopies(); c++)
+        {
+            GameCopy copy = card.getCopy(c);
+            if (copy == null)
+            {
+                continue;
+            }
+            copies.add("            { \"console\": " + quote(copy.getConsole())
+                    + ", \"copyType\": " + quote(copy.getCopyType()) + " }");
+        }
+
+        String copiesJson = copies.isEmpty()
+                ? "[]"
+                : "[\n" + String.join(",\n", copies) + "\n          ]";
+
+        String rating = card.getRating() == null
+                ? "null" : String.valueOf(card.getRating());
+
+        return "        {\n" +
+                "          \"game\": {\n" +
+                "            \"title\": " + quote(card.getGame().getTitle()) + ",\n" +
+                "            \"releaseDate\": " + quote(card.getGame().getReleaseDate()) + ",\n" +
+                "            \"genre\": " + quote(card.getGame().getGenre()) + "\n" +
+                "          },\n" +
+                "          \"imagePath\": " + quote(card.getImagePath()) + ",\n" +
+                "          \"copies\": " + copiesJson + ",\n" +
+                "          \"rating\": " + rating + ",\n" +
+                "          \"review\": " + quote(card.getReview()) + ",\n" +
+                "          \"notes\": " + quote(card.getNotes()) + ",\n" +
+                "          \"playedDate\": " + quote(card.getPlayedDate()) + "\n" +
+                "        }";
     }
 
     // Turns a value into a JSON string (or null), escaping quotes and line breaks
