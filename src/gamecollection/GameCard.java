@@ -7,12 +7,15 @@ import java.util.ArrayList;
 
 public class GameCard implements Serializable
 {
+  private static final long serialVersionUID = 1L;
+
   private Game game;
   private ArrayList<GameCopy> copies;
   private Double rating;
   private String review;
   private String notes;
   private LocalDate playedDate;
+  private String imagePath;
 
   public GameCard(Game game)
   {
@@ -115,6 +118,16 @@ public class GameCard implements Serializable
   public LocalDate getPlayedDate()
   {
     return playedDate;
+  }
+
+  public void setImagePath(String imagePath)
+  {
+    this.imagePath = imagePath;
+  }
+
+  public String getImagePath()
+  {
+    return imagePath;
   }
 
 

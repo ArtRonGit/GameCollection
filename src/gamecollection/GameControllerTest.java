@@ -7,7 +7,7 @@ import java.io.IOException;
 public class GameControllerTest {
     public static void main(String[] args)
             throws IOException, ClassNotFoundException {
-        GameModelManager manager = new GameModelManager("controllerTest.dat");
+        GameModelManager manager = new GameModelManager("gamesinfo.dat");
 
         if (manager.getNumberOfCollectors() == 0) {
             manager.addCollector(new Collector(1, "Artur"));
