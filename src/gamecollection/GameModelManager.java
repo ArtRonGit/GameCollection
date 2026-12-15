@@ -18,6 +18,11 @@ public class GameModelManager
         load();
     }
 
+    public void removeCollector(Collector collector)
+    {
+        collectors.remove(collector);
+    }
+
     public void addCollector(Collector collector)
     {
         collectors.add(collector);
