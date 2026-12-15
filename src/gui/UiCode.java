@@ -32,7 +32,8 @@ public class UiCode extends Application {
 
         initializeData();
 
-        updateMenu(0);
+        // Start on the profile selection screen
+        updateMenu(2);
 
         Background background = new Background();
 

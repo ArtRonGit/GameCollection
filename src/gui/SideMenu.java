@@ -68,7 +68,7 @@ public class SideMenu extends HBox
         CustomImageScalingButton MenuOpenButton =
                 new CustomImageScalingButton(
                         "file:src/images/application/buttonOnTheSide.png",
-                        100, 100,
+                        150, 350,
                         0, 0,
                         150, 1080,
                         () ->

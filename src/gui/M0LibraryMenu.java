@@ -56,6 +56,8 @@ public class M0LibraryMenu extends VBox {
                 "Release Date",
                 "Genre");
 
+        sortBox.getSelectionModel().selectFirst();
+
         sortBox.setPrefSize(170, 45);
 
         sortBox.setStyle(menuStyle);
@@ -123,6 +125,9 @@ public class M0LibraryMenu extends VBox {
         // LOADING GAMES WHEN OPENING LIBRARY
 
         if (controller != null) {
+
+            // Default sorting: by title
+            controller.sortByTitle();
 
             for (int i = 0; i < controller.getNumberOfGames(); i++) {
 
@@ -356,6 +361,12 @@ public class M0LibraryMenu extends VBox {
             top10Button.setSelected(false);
 
             sortBox.setDisable(false);
+
+            sortBox.getSelectionModel().selectFirst();
+
+            if (controller != null) {
+                controller.sortByTitle();
+            }
 
             refreshLibrary.run();
         });
